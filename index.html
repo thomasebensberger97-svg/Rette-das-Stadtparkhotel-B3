@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadtparkhotel – Das Nachhaltigkeits-Spiel</title>
+<meta name="claude:search" content="Ein Brettspiel fürs Handy zum Thema Nachhaltigkeit im Hotel: Das Hotel ist ein Spielbrett mit Räumen wie Küche, Zimmer, Haustechnik und Personalbereich, auf dem 22 Herausforderungen als Spielsteine liegen. Zu jedem Stein wählt ein Team eine von fünf Maßnahmen, sammelt Punkte, Hotelsterne und Extrabudget und reagiert auf Ereigniskarten. Mit Timer, Sterne-Leiste und Auswertung nach ökologisch, ökonomisch und sozial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Brettspiel-Schachtel: warm, handfest, spielerisch, aber hochwertig – passend für eine Gastro-Klasse
+   IDEA: Das Stadtparkhotel als Spielbrett von oben; Herausforderungen sind Spielsteine in Räumen, Entscheidungen sind Karten
+   PICTURE: Grundriss mit Raumböden (Fliesen, Teppich, Beton, Marmor, Dielen, Rasen) und dicken Spielsteinen
+   COLOUR and TYPE: Spielschachtel-Grün #143a2a, Messing #f0b429, Ereigniskarten-Orange; Säulenfarben grün/blau/orange; Fraunces + Manrope
+   LAYOUT: eine Spalte bis 860px; feste Kopfleiste mit Zeit/Punkten/Budget und Sterne-Leiste; Brett darunter; Karten als Bottom-Sheet */
+:root{color-scheme:light dark;--bg:light-dark(#e9efe8,#0c1310);--card:light-dark(#fff,#17211c);--ink:light-dark(#16231c,#e8efe9);--mut:light-dark(#5b6b62,#9db0a5);--line:light-dark(#d6dfd8,#2a3830);--box:#143a2a;--brass:#f0b429;--brassd:#a87a0c;--oek:#2f8a4e;--oko:#1d64b0;--soz:#c2410c;--bad:#c0392b;--good:#18794e;--ev:#e8772e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 12px}
+.ic{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:52px;border:0;border-radius:14px;padding:12px 22px;font-weight:800;font-size:17px;background:var(--brass);color:#2d2100;box-shadow:0 4px 0 var(--brassd)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brassd)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hide{display:none!important}
+.c-oek{--dc:var(--oek)}.c-oko{--dc:var(--oko)}.c-soz{--dc:var(--soz)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- START: Spielschachtel -->
+<style>
+#start{min-height:100vh;background:var(--box);color:#fff;padding-bottom:40px}
+.lid{position:relative;max-width:860px;margin:0 auto;padding:22px 12px 0}
+.lid .brand{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:var(--brass)}
+.lid .brand span{border:2px solid var(--brass);border-radius:20px;padding:2px 10px}
+.lid h1{font-size:clamp(40px,11vw,72px);font-weight:900;margin:14px 0 4px;letter-spacing:-.01em}
+.lid h1 em{font-style:normal;color:var(--brass)}
+.lid .sub{font-size:17px;opacity:.85;margin:0 0 12px}
+.intro{font-size:16.5px;line-height:1.5;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#ffffff12;border-left:5px solid var(--brass)}
+.intro b{color:var(--brass)}
+.art{border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -18px #000}
+.art svg{display:block;width:100%;height:auto}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(min-width:700px){.rules{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rules div{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:14px;display:grid;gap:6px;align-content:start}
+.rules .ic{font-size:28px;color:var(--brass)}
+.rules b{font-size:15px;line-height:1.25}
+.rules span{font-size:13px;opacity:.8;line-height:1.35}
+#startForm label{display:block;font-weight:800;margin-bottom:6px}
+#startForm input{width:100%;font-size:18px;padding:14px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;color:#fff;margin-bottom:14px}
+#startForm input::placeholder{color:#ffffff88}
+#startForm .btn{width:100%;font-size:19px}
+.fine{font-size:13px;opacity:.65;margin-top:14px}
+</style>
+<section id="start">
+  <div class="lid">
+    <div class="brand"><span>Für 2 Personen</span><span id="minLbl">5 Minuten</span></div>
+    <h1>Rettet das <em>Stadtpark&shy;hotel</em></h1>
+    <p class="sub">Das Nachhaltigkeits-Spiel für Hotelprofis</p>
+    <p class="intro">Das Stadtparkhotel muss jetzt Entscheidungen für die Zukunft treffen, um <b>ökologisch</b>, <b>ökonomisch</b> und <b>sozial</b> nachhaltig zu werden. Ihr seid das Beraterteam: Trefft in <b class="mins">5 Minuten</b> so viele kluge Entscheidungen wie möglich – mit knappem Budget.</p>
+    <div class="art" id="art"></div>
+    <div class="rules" id="rules"></div>
+    <form id="startForm">
+      <label for="grp">Eure Namen oder euer Team-Name</label>
+      <input id="grp" maxlength="30" placeholder="z. B. Lena & Murat" autocomplete="off" required>
+      <button class="btn" type="submit">Spiel starten</button>
+    </form>
+    <p class="fine">Fiktives Hotel für den Unterricht. Der Spielstand bleibt auf diesem Gerät gespeichert, auch beim Neuladen.</p>
+  </div>
+</section>
+
+<!-- HUD -->
+<style>
+#hud{position:sticky;top:0;z-index:6;background:var(--box);color:#fff;box-shadow:0 4px 14px #0005}
+#hud .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px}
+#hud .cell{display:flex;gap:8px;align-items:center}
+#hud .cell>.ic{font-size:22px;color:var(--brass)}
+#hud .k{font-size:11px;opacity:.7;line-height:1}
+#hud .v{font:800 clamp(19px,5.6vw,27px)/1.15 Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+#hud .urgent{color:#ffb4a8;animation:blink 1s infinite}
+#hud .bump{animation:bump .55s}
+@keyframes blink{50%{opacity:.4}}
+@keyframes bump{35%{transform:scale(1.32);color:var(--brass)}}
+.track{position:relative;height:30px;margin:8px 4px 10px}
+.track .rail{position:absolute;left:0;right:0;top:13px;height:5px;border-radius:3px;background:#ffffff22}
+.track .fillr{position:absolute;left:0;top:13px;height:5px;border-radius:3px;background:var(--brass);transition:width .7s}
+.track .stn{position:absolute;top:2px;width:26px;height:26px;margin-left:-13px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#24503d;color:#ffffff66;border:2px solid #ffffff33;transition:all .4s}
+.track .stn.on{background:var(--brass);color:#2d2100;border-color:#fff;transform:scale(1.12)}
+.track .pawn{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#fff;border:3px solid var(--brass);transition:left .7s cubic-bezier(.3,1.4,.5,1);box-shadow:0 2px 4px #0006}
+.tlabel{display:flex;justify-content:space-between;font-size:12px;opacity:.85;padding-bottom:8px}
+.tlabel b{color:var(--brass);font-weight:800}
+</style>
+<div id="hud" class="hide"><div class="wrap">
+  <div class="row">
+    <div class="cell" data-i="timer"><div><div class="k">Zeit</div><div class="v" id="hTime">05:00</div></div></div>
+    <div class="cell" data-i="star"><div><div class="k">Punkte</div><div class="v" id="hPts">0</div></div></div>
+    <div class="cell" data-i="coins"><div><div class="k">Budget</div><div class="v" id="hBud">25.000 €</div></div></div>
+  </div>
+  <div class="track" id="track"><div class="rail"></div><div class="fillr" id="fillr"></div><div class="pawn" id="pawn"></div></div>
+  <div class="tlabel"><b id="rankName">Sanierungsfall</b><span id="rankNext"></span></div>
+</div></div>
+
+<!-- BOARD -->
+<style>
+#game{padding:14px 0 40px}
+.board{background:linear-gradient(145deg,#1d4a36,#143a2a);border-radius:26px;padding:12px;box-shadow:inset 0 0 0 3px #f0b42955,0 20px 40px -20px #000}
+.boardtop{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:2px 6px 12px;gap:10px}
+.boardtop h2{font-size:20px;color:var(--brass);letter-spacing:.02em}
+.boardtop span{font-size:13px;opacity:.85;white-space:nowrap}
+.plan{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:720px){.plan{grid-template-columns:repeat(6,minmax(0,1fr))}.r-kueche,.r-zimmer{grid-column:span 3}.r-technik,.r-rezeption{grid-column:span 3}.r-personal{grid-column:span 4}.r-hof{grid-column:span 2}}
+.room{position:relative;border-radius:14px;padding:8px 6px 74px;border:4px solid #0d2a1e;box-shadow:inset 0 0 0 2px #ffffff55;overflow:hidden}
+.room>.deco{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;background-position:right 12px bottom 86px,center bottom 6px;background-size:96px auto,min(100%,460px) auto;opacity:.65}
+.rhead,.toks{position:relative;z-index:1}
+.f-kueche>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22104%22 viewBox=%220 0 120 104%22%3E%3Crect x=%226%22 y=%228%22 width=%22108%22 height=%225%22 rx=%222%22 fill=%22%237d878c%22/%3E%3Cline x1=%2222%22 y1=%2213%22 x2=%2222%22 y2=%2260%22 stroke=%22%236b7479%22 stroke-width=%223%22/%3E%3Cellipse cx=%2222%22 cy=%2268%22 rx=%229%22 ry=%2210%22 fill=%22none%22 stroke=%22%236b7479%22 stroke-width=%223%22/%3E%3Cline x1=%2250%22 y1=%2213%22 x2=%2250%22 y2=%2258%22 stroke=%22%238d6a45%22 stroke-width=%224%22/%3E%3Crect x=%2242%22 y=%2258%22 width=%2216%22 height=%2222%22 rx=%224%22 fill=%22%23a98057%22/%3E%3Cline x1=%2278%22 y1=%2213%22 x2=%2278%22 y2=%2244%22 stroke=%22%236b7479%22 stroke-width=%223%22/%3E%3Ccircle cx=%2292%22 cy=%2266%22 r=%2222%22 fill=%22%233d4448%22/%3E%3Ccircle cx=%2292%22 cy=%2266%22 r=%2216%22 fill=%22%23555d62%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect y=%2222%22 width=%22420%22 height=%2262%22 fill=%22%23b9c3c8%22/%3E%3Crect y=%2222%22 width=%22420%22 height=%227%22 fill=%22%2396a3a9%22/%3E%3Crect x=%2218%22 y=%2234%22 width=%22132%22 height=%2242%22 rx=%225%22 fill=%22%232e3438%22/%3E%3Ccircle cx=%2242%22 cy=%2255%22 r=%2211%22 fill=%22none%22 stroke=%22%23e46a4c%22 stroke-width=%222.5%22 opacity=%22.8%22/%3E%3Ccircle cx=%2275%22 cy=%2255%22 r=%2211%22 fill=%22none%22 stroke=%22%23e46a4c%22 stroke-width=%222.5%22 opacity=%22.8%22/%3E%3Ccircle cx=%22108%22 cy=%2255%22 r=%2211%22 fill=%22none%22 stroke=%22%23e46a4c%22 stroke-width=%222.5%22 opacity=%22.8%22/%3E%3Crect x=%2288%22 y=%2252%22 width=%2215%22 height=%226%22 rx=%223%22 fill=%22%236b7479%22/%3E%3Ccircle cx=%2275%22 cy=%2255%22 r=%2215%22 fill=%22%23d5dcdf%22 stroke=%22%235f686d%22 stroke-width=%222%22/%3E%3Ccircle cx=%2275%22 cy=%2255%22 r=%2210%22 fill=%22none%22 stroke=%22%23ffffff66%22 stroke-width=%222%22/%3E%3Crect x=%2252%22 y=%2252%22 width=%2212%22 height=%226%22 rx=%223%22 fill=%22%236b7479%22/%3E%3Ccircle cx=%2242%22 cy=%2255%22 r=%2212%22 fill=%22%23c58a52%22 stroke=%22%235f686d%22 stroke-width=%222%22/%3E%3Ccircle cx=%2242%22 cy=%2255%22 r=%227%22 fill=%22none%22 stroke=%22%23ffffff66%22 stroke-width=%222%22/%3E%3Crect x=%22170%22 y=%2234%22 width=%2278%22 height=%2240%22 rx=%228%22 fill=%22%23dfe5e8%22 stroke=%22%237d878c%22 stroke-width=%222%22/%3E%3Crect x=%22178%22 y=%2241%22 width=%2262%22 height=%2226%22 rx=%226%22 fill=%22%23c3ccd0%22/%3E%3Ccircle cx=%22209%22 cy=%2231%22 r=%225%22 fill=%22%237d878c%22/%3E%3Crect x=%22268%22 y=%2236%22 width=%2264%22 height=%2234%22 rx=%225%22 fill=%22%23c99a5b%22/%3E%3Crect x=%22284%22 y=%2250%22 width=%2238%22 height=%225%22 rx=%222%22 fill=%22%238d9599%22/%3E%3Crect x=%22276%22 y=%2249%22 width=%2212%22 height=%227%22 rx=%222%22 fill=%22%233b3b3b%22/%3E%3Ccircle cx=%22356%22 cy=%2252%22 r=%229%22 fill=%22%23d9534f%22/%3E%3Ccircle cx=%22376%22 cy=%2258%22 r=%228%22 fill=%22%238cc152%22/%3E%3Ccircle cx=%22394%22 cy=%2249%22 r=%229%22 fill=%22%23f6a623%22/%3E%3Ccircle cx=%22371%22 cy=%2244%22 r=%227%22 fill=%22%23f6d743%22/%3E%3C/svg%3E")}
+.f-zimmer>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22118%22 height=%22150%22 viewBox=%220 0 118 150%22%3E%3Crect x=%226%22 y=%224%22 width=%22106%22 height=%22140%22 rx=%228%22 fill=%22%238b6a4e%22/%3E%3Crect x=%2212%22 y=%2210%22 width=%2294%22 height=%22128%22 rx=%226%22 fill=%22%23fff%22/%3E%3Crect x=%2218%22 y=%2216%22 width=%2238%22 height=%2224%22 rx=%228%22 fill=%22%23e9ecf7%22 stroke=%22%23c8cde6%22/%3E%3Crect x=%2262%22 y=%2216%22 width=%2238%22 height=%2224%22 rx=%228%22 fill=%22%23e9ecf7%22 stroke=%22%23c8cde6%22/%3E%3Crect x=%2212%22 y=%2256%22 width=%2294%22 height=%2282%22 rx=%224%22 fill=%22%236f7fd0%22/%3E%3Cline x1=%2212%22 y1=%2262%22 x2=%22106%22 y2=%2262%22 stroke=%22%23ffffff88%22 stroke-width=%223%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect x=%220%22 y=%2230%22 width=%22420%22 height=%2254%22 fill=%22%23c8b38f%22 opacity=%22.55%22/%3E%3Crect x=%2230%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%2276%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22122%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22168%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22214%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22260%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22306%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22352%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%22398%22 y=%2230%22 width=%222%22 height=%2254%22 fill=%22%23a58c62%22 opacity=%22.5%22/%3E%3Crect x=%2240%22 y=%2218%22 width=%22150%22 height=%2262%22 rx=%226%22 fill=%22%237b6bb3%22 opacity=%22.55%22/%3E%3Crect x=%2248%22 y=%2226%22 width=%22134%22 height=%2246%22 rx=%224%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222%22 stroke-dasharray=%226 4%22 opacity=%22.7%22/%3E%3Crect x=%22236%22 y=%2222%22 width=%2256%22 height=%2250%22 rx=%226%22 fill=%22%239a7552%22/%3E%3Ccircle cx=%22264%22 cy=%2240%22 r=%2213%22 fill=%22%23ffe08a%22/%3E%3Ccircle cx=%22264%22 cy=%2240%22 r=%226%22 fill=%22%23fff6cc%22/%3E%3Crect x=%22318%22 y=%2228%22 width=%2280%22 height=%2246%22 rx=%228%22 fill=%22%233d6e9e%22/%3E%3Crect x=%22346%22 y=%2220%22 width=%2224%22 height=%2210%22 rx=%223%22 fill=%22none%22 stroke=%22%233d6e9e%22 stroke-width=%223%22/%3E%3Cline x1=%22318%22 y1=%2251%22 x2=%22398%22 y2=%2251%22 stroke=%22%232c5379%22 stroke-width=%222%22/%3E%3C/svg%3E")}
+.f-technik>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22104%22 height=%22120%22 viewBox=%220 0 104 120%22%3E%3Crect x=%226%22 y=%226%22 width=%2292%22 height=%22108%22 rx=%226%22 fill=%22%238a9296%22 stroke=%22%235f676b%22 stroke-width=%223%22/%3E%3Crect x=%2216%22 y=%2220%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2218%22 y=%2230%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2236%22 y=%2220%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2238%22 y=%2222%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2256%22 y=%2220%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2258%22 y=%2230%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2276%22 y=%2220%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2278%22 y=%2222%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2216%22 y=%2248%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2218%22 y=%2250%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2236%22 y=%2248%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2238%22 y=%2258%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2256%22 y=%2248%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2258%22 y=%2250%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2276%22 y=%2248%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2278%22 y=%2258%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2216%22 y=%2276%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2218%22 y=%2286%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2236%22 y=%2276%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2238%22 y=%2278%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2256%22 y=%2276%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2258%22 y=%2286%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Crect x=%2276%22 y=%2276%22 width=%2212%22 height=%2218%22 rx=%222%22 fill=%22%232f3438%22/%3E%3Crect x=%2278%22 y=%2278%22 width=%228%22 height=%226%22 fill=%22%23f0b429%22/%3E%3Cpolygon points=%2252,100 62,112 42,112%22 fill=%22%23f0b429%22 stroke=%22%232f3438%22 stroke-width=%221.5%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect y=%2222%22 width=%22420%22 height=%2212%22 fill=%22%238e979b%22/%3E%3Crect y=%2224%22 width=%22420%22 height=%223%22 fill=%22%23ffffff55%22/%3E%3Crect y=%2246%22 width=%22420%22 height=%2210%22 fill=%22%23b5653f%22/%3E%3Crect y=%2248%22 width=%22420%22 height=%222%22 fill=%22%23ffffff44%22/%3E%3Crect x=%2260%22 y=%2218%22 width=%2210%22 height=%2220%22 rx=%222%22 fill=%22%236f777b%22/%3E%3Crect x=%22170%22 y=%2218%22 width=%2210%22 height=%2220%22 rx=%222%22 fill=%22%236f777b%22/%3E%3Crect x=%22300%22 y=%2218%22 width=%2210%22 height=%2220%22 rx=%222%22 fill=%22%236f777b%22/%3E%3Crect x=%22110%22 y=%2243%22 width=%229%22 height=%2216%22 rx=%222%22 fill=%22%238c4b2d%22/%3E%3Crect x=%22250%22 y=%2243%22 width=%229%22 height=%2216%22 rx=%222%22 fill=%22%238c4b2d%22/%3E%3Crect x=%22370%22 y=%2243%22 width=%229%22 height=%2216%22 rx=%222%22 fill=%22%238c4b2d%22/%3E%3Ccircle cx=%22210%22 cy=%2228%22 r=%2213%22 fill=%22none%22 stroke=%22%23c0392b%22 stroke-width=%224%22/%3E%3Cline x1=%22197%22 y1=%2228%22 x2=%22223%22 y2=%2228%22 stroke=%22%23c0392b%22 stroke-width=%223%22/%3E%3Cline x1=%22210%22 y1=%2215%22 x2=%22210%22 y2=%2241%22 stroke=%22%23c0392b%22 stroke-width=%223%22/%3E%3Ccircle cx=%22330%22 cy=%2270%22 r=%2212%22 fill=%22%23fff%22 stroke=%22%23555%22 stroke-width=%223%22/%3E%3Cline x1=%22330%22 y1=%2270%22 x2=%22338%22 y2=%2263%22 stroke=%22%23c0392b%22 stroke-width=%222.5%22/%3E%3Crect x=%2220%22 y=%2258%22 width=%2260%22 height=%2222%22 rx=%224%22 fill=%22%236f777b%22/%3E%3Ccircle cx=%2234%22 cy=%2269%22 r=%225%22 fill=%22%238fd18f%22/%3E%3Ccircle cx=%2250%22 cy=%2269%22 r=%225%22 fill=%22%23f0b429%22/%3E%3C/svg%3E")}
+.f-rezeption>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%22100%22 viewBox=%220 0 110 100%22%3E%3Crect x=%226%22 y=%226%22 width=%2298%22 height=%2288%22 rx=%228%22 fill=%22%238a6447%22/%3E%3Crect x=%2212%22 y=%2212%22 width=%2286%22 height=%2276%22 rx=%225%22 fill=%22%23a47a57%22/%3E%3Ccircle cx=%2226%22 cy=%2226%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2226%22 y1=%2226%22 x2=%2226%22 y2=%2238%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2222%22 y=%2238%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2246%22 cy=%2226%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2246%22 y1=%2226%22 x2=%2246%22 y2=%2238%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2242%22 y=%2238%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2266%22 cy=%2226%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2266%22 y1=%2226%22 x2=%2266%22 y2=%2238%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2262%22 y=%2238%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2286%22 cy=%2226%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2286%22 y1=%2226%22 x2=%2286%22 y2=%2238%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2282%22 y=%2238%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2226%22 cy=%2254%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2226%22 y1=%2254%22 x2=%2226%22 y2=%2266%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2222%22 y=%2266%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2246%22 cy=%2254%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2246%22 y1=%2254%22 x2=%2246%22 y2=%2266%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2242%22 y=%2266%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2266%22 cy=%2254%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2266%22 y1=%2254%22 x2=%2266%22 y2=%2266%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2262%22 y=%2266%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2286%22 cy=%2254%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2286%22 y1=%2254%22 x2=%2286%22 y2=%2266%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2282%22 y=%2266%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2226%22 cy=%2282%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2226%22 y1=%2282%22 x2=%2226%22 y2=%2294%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2222%22 y=%2294%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2246%22 cy=%2282%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2246%22 y1=%2282%22 x2=%2246%22 y2=%2294%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2242%22 y=%2294%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%2266%22 cy=%2282%22 r=%223%22 fill=%22%235a3f2a%22/%3E%3Cline x1=%2266%22 y1=%2282%22 x2=%2266%22 y2=%2294%22 stroke=%22%23f0b429%22 stroke-width=%222%22/%3E%3Crect x=%2262%22 y=%2294%22 width=%228%22 height=%2210%22 rx=%222%22 fill=%22%23f0b429%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect x=%2230%22 y=%2226%22 width=%22300%22 height=%2252%22 rx=%2210%22 fill=%22%236b4a32%22/%3E%3Crect x=%2230%22 y=%2226%22 width=%22300%22 height=%2212%22 rx=%226%22 fill=%22%238a6447%22/%3E%3Crect x=%2270%22 y=%228%22 width=%2244%22 height=%2230%22 rx=%223%22 fill=%22%232f3438%22/%3E%3Crect x=%2274%22 y=%2212%22 width=%2236%22 height=%2222%22 fill=%22%236fa8dc%22/%3E%3Cellipse cx=%22180%22 cy=%2236%22 rx=%2218%22 ry=%225%22 fill=%22%23a87a0c%22/%3E%3Cpath d=%22M164 36 a16 16 0 0 1 32 0z%22 fill=%22%23f0b429%22/%3E%3Ccircle cx=%22180%22 cy=%2218%22 r=%223%22 fill=%22%23a87a0c%22/%3E%3Crect x=%22236%22 y=%2218%22 width=%2240%22 height=%2216%22 rx=%222%22 fill=%22%23fff%22 opacity=%22.9%22/%3E%3Cline x1=%22242%22 y1=%2224%22 x2=%22270%22 y2=%2224%22 stroke=%22%23999%22 stroke-width=%222%22/%3E%3Crect x=%22358%22 y=%2246%22 width=%2234%22 height=%2232%22 rx=%224%22 fill=%22%239a6b4b%22/%3E%3Ccircle cx=%22375%22 cy=%2234%22 r=%2218%22 fill=%22%234f9a5e%22/%3E%3Ccircle cx=%22364%22 cy=%2226%22 r=%2210%22 fill=%22%236cbf7b%22/%3E%3Ccircle cx=%22388%22 cy=%2228%22 r=%229%22 fill=%22%236cbf7b%22/%3E%3C/svg%3E")}
+.f-personal>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2234%22 fill=%22%238b6a4e%22/%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2228%22 fill=%22%23a47e5e%22/%3E%3Crect x=%2247%22 y=%224%22 width=%2226%22 height=%2222%22 rx=%226%22 fill=%22%23c2410c%22 opacity=%22.85%22/%3E%3Crect x=%2294%22 y=%2249%22 width=%2226%22 height=%2222%22 rx=%226%22 fill=%22%23c2410c%22 opacity=%22.85%22/%3E%3Crect x=%2247%22 y=%2294%22 width=%2226%22 height=%2222%22 rx=%226%22 fill=%22%23c2410c%22 opacity=%22.85%22/%3E%3Crect x=%220%22 y=%2249%22 width=%2226%22 height=%2222%22 rx=%226%22 fill=%22%23c2410c%22 opacity=%22.85%22/%3E%3Ccircle cx=%2250%22 cy=%2252%22 r=%227%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2250%22 cy=%2252%22 r=%224%22 fill=%22%236b3e1f%22/%3E%3Ccircle cx=%2272%22 cy=%2268%22 r=%227%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2272%22 cy=%2268%22 r=%224%22 fill=%22%236b3e1f%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect x=%2212%22 y=%2210%22 width=%2236%22 height=%2274%22 rx=%223%22 fill=%22%235f8fb0%22/%3E%3Crect x=%2218%22 y=%2218%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2218%22 y=%2224%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2218%22 y=%2230%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Ccircle cx=%2240%22 cy=%2252%22 r=%222.5%22 fill=%22%232f3438%22/%3E%3Crect x=%2252%22 y=%2210%22 width=%2236%22 height=%2274%22 rx=%223%22 fill=%22%236d9cbc%22/%3E%3Crect x=%2258%22 y=%2218%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2258%22 y=%2224%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2258%22 y=%2230%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Ccircle cx=%2280%22 cy=%2252%22 r=%222.5%22 fill=%22%232f3438%22/%3E%3Crect x=%2292%22 y=%2210%22 width=%2236%22 height=%2274%22 rx=%223%22 fill=%22%235f8fb0%22/%3E%3Crect x=%2298%22 y=%2218%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2298%22 y=%2224%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%2298%22 y=%2230%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Ccircle cx=%22120%22 cy=%2252%22 r=%222.5%22 fill=%22%232f3438%22/%3E%3Crect x=%22132%22 y=%2210%22 width=%2236%22 height=%2274%22 rx=%223%22 fill=%22%236d9cbc%22/%3E%3Crect x=%22138%22 y=%2218%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%22138%22 y=%2224%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%22138%22 y=%2230%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Ccircle cx=%22160%22 cy=%2252%22 r=%222.5%22 fill=%22%232f3438%22/%3E%3Crect x=%22172%22 y=%2210%22 width=%2236%22 height=%2274%22 rx=%223%22 fill=%22%235f8fb0%22/%3E%3Crect x=%22178%22 y=%2218%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%22178%22 y=%2224%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Crect x=%22178%22 y=%2230%22 width=%2224%22 height=%223%22 fill=%22%23ffffff88%22/%3E%3Ccircle cx=%22200%22 cy=%2252%22 r=%222.5%22 fill=%22%232f3438%22/%3E%3Crect x=%22230%22 y=%2256%22 width=%22170%22 height=%2216%22 rx=%226%22 fill=%22%238b6a4e%22/%3E%3Crect x=%22240%22 y=%2272%22 width=%228%22 height=%2212%22 fill=%22%236b4f39%22/%3E%3Crect x=%22382%22 y=%2272%22 width=%228%22 height=%2212%22 fill=%22%236b4f39%22/%3E%3Crect x=%22260%22 y=%2238%22 width=%2222%22 height=%2218%22 rx=%223%22 fill=%22%23ffffff%22 stroke=%22%238b6a4e%22 stroke-width=%222%22/%3E%3Crect x=%22300%22 y=%2244%22 width=%2230%22 height=%2212%22 rx=%223%22 fill=%22%23c0392b%22/%3E%3C/svg%3E")}
+.f-hof>.deco{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22110%22 viewBox=%220 0 120 110%22%3E%3Ccircle cx=%2270%22 cy=%2250%22 r=%2236%22 fill=%22%233e8a4f%22/%3E%3Ccircle cx=%2258%22 cy=%2240%22 r=%2218%22 fill=%22%235fae6c%22/%3E%3Ccircle cx=%2226%22 cy=%2278%22 r=%2222%22 fill=%22%234f9a5e%22/%3E%3Ccircle cx=%2220%22 cy=%2272%22 r=%2210%22 fill=%22%2376c283%22/%3E%3Ccircle cx=%2298%22 cy=%2292%22 r=%2214%22 fill=%22%234f9a5e%22/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2284%22 viewBox=%220 0 420 84%22%3E%3Crect y=%2234%22 width=%22420%22 height=%2250%22 fill=%22%239aa39b%22/%3E%3Crect x=%22150%22 y=%2240%22 width=%224%22 height=%2244%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Crect x=%22230%22 y=%2240%22 width=%224%22 height=%2244%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Crect x=%22310%22 y=%2240%22 width=%224%22 height=%2244%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Crect x=%22390%22 y=%2240%22 width=%224%22 height=%2244%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Crect x=%2214%22 y=%2236%22 width=%2228%22 height=%2238%22 rx=%224%22 fill=%22%232f6fb5%22/%3E%3Crect x=%2248%22 y=%2236%22 width=%2228%22 height=%2238%22 rx=%224%22 fill=%22%23f0b429%22/%3E%3Crect x=%2282%22 y=%2236%22 width=%2228%22 height=%2238%22 rx=%224%22 fill=%22%237a5233%22/%3E%3Crect x=%22116%22 y=%2236%22 width=%2228%22 height=%2238%22 rx=%224%22 fill=%22%234a4f52%22/%3E%3Crect x=%2212%22 y=%2232%22 width=%2232%22 height=%226%22 rx=%222%22 fill=%22%232f3438%22 opacity=%22.6%22/%3E%3Crect x=%2246%22 y=%2232%22 width=%2232%22 height=%226%22 rx=%222%22 fill=%22%232f3438%22 opacity=%22.6%22/%3E%3Crect x=%2280%22 y=%2232%22 width=%2232%22 height=%226%22 rx=%222%22 fill=%22%232f3438%22 opacity=%22.6%22/%3E%3Crect x=%22114%22 y=%2232%22 width=%2232%22 height=%226%22 rx=%222%22 fill=%22%232f3438%22 opacity=%22.6%22/%3E%3Crect x=%22250%22 y=%2248%22 width=%2244%22 height=%2226%22 rx=%226%22 fill=%22%23c0392b%22 opacity=%22.85%22/%3E%3Crect x=%22256%22 y=%2252%22 width=%2232%22 height=%2210%22 rx=%223%22 fill=%22%23cfe3f0%22/%3E%3Crect x=%22330%22 y=%2218%22 width=%2270%22 height=%2210%22 rx=%223%22 fill=%22%238b6a4e%22/%3E%3Crect x=%22330%22 y=%2230%22 width=%2270%22 height=%226%22 rx=%223%22 fill=%22%238b6a4e%22/%3E%3C/svg%3E")}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 6px}
+.room .plq{display:inline-flex;gap:6px;align-items:center;background:#0d2a1ee6;color:#fff;font-weight:800;font-size:12.5px;border-radius:9px;padding:4px 9px 4px 7px}
+.room .plq .ic{color:var(--brass);font-size:15px}
+.room .cnt{flex:none;font-size:12px;font-weight:800;background:#ffffffd9;color:#16231c;border-radius:9px;padding:3px 8px}
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px 2px}
+.f-kueche{background:conic-gradient(#dfe7ea 25%,#f8fafb 0 50%,#dfe7ea 0 75%,#f8fafb 0) 0 0/26px 26px}
+.f-zimmer{background:repeating-linear-gradient(45deg,#dfe2f3 0 8px,#e9ebf8 8px 16px)}
+.f-technik{background:radial-gradient(#00000014 1px,transparent 1.6px) 0 0/9px 9px,#d6d6cf}
+.f-technik::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(-45deg,#f0b429 0 9px,#2b2b2b 9px 18px)}
+.f-rezeption{background:linear-gradient(115deg,#f5efe2 0 30%,#ece2cc 30% 31%,#f5efe2 31% 62%,#ebe0c8 62% 63%,#f5efe2 63%)}
+.f-personal{background:repeating-linear-gradient(90deg,#e6cfa6 0 54px,#d9bd8e 54px 56px),#e6cfa6}
+.f-hof{background:radial-gradient(#ffffff38 2px,transparent 3px) 0 0/20px 20px,linear-gradient(#86c891,#6db27a)}
+.tok{display:grid;justify-items:center;align-content:start;gap:7px;background:none;border:0;padding:6px 1px 4px;border-radius:12px;min-height:110px}
+.tok .disc{position:relative;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:27px;color:var(--dc);
+  background:radial-gradient(circle at 35% 28%,#fff 0,#f3f3f3 45%,#d8d8d8 100%);
+  box-shadow:0 0 0 5px var(--dc),0 7px 0 3px color-mix(in srgb,var(--dc) 55%,#000),0 12px 16px #0005;transition:transform .2s}
+.tok:not(:disabled):hover .disc{transform:translateY(-4px)}
+.tok:not(:disabled):active .disc{transform:translateY(3px);box-shadow:0 0 0 5px var(--dc),0 3px 0 3px color-mix(in srgb,var(--dc) 55%,#000),0 5px 8px #0005}
+.tok .lab{font-size:12px;font-weight:800;line-height:1.2;hyphens:manual;max-width:100%;background:#fffffff2;color:#16231c;border-radius:8px;padding:3px 7px;text-align:center;box-shadow:0 1px 3px #0003}
+.tok.done{cursor:default}
+.tok.done .disc{font:900 24px/1 Manrope,sans-serif;animation:flip .6s}
+.tok.g3 .disc{background:radial-gradient(circle at 35% 28%,#fff6d6,#f0b429 70%);color:#3a2a00}
+.tok.g2 .disc,.tok.g1 .disc{background:radial-gradient(circle at 35% 28%,#fff,#e3f1e8 70%);color:var(--good)}
+.tok.gx .disc{background:radial-gradient(circle at 35% 28%,#ffd9d4,#e2574c 75%);color:#fff;--dc:#8f1d14}
+.tok.done .lab{opacity:.75}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:#fff;font-size:12.5px;padding:12px 6px 2px;opacity:.9}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
+.below{display:flex;justify-content:space-between;gap:10px;margin-top:16px;align-items:center}
+.below details{flex:1}
+.below summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.plog{display:grid;gap:6px;margin-top:6px}
+.plog div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.plog b{white-space:nowrap}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+</style>
+<section id="game" class="hide"><div class="wrap">
+  <div class="board">
+    <div class="boardtop"><h2>Stadtparkhotel</h2><span id="doneLbl">0 von 26 entschieden</span></div>
+    <div class="plan" id="plan"></div>
+    <div class="legend"><span><i style="background:var(--oek)"></i>ökologisch</span><span><i style="background:var(--oko)"></i>ökonomisch</span><span><i style="background:var(--soz)"></i>sozial</span></div>
+  </div>
+  <div class="below">
+    <details><summary>Eure Entscheidungen</summary><div class="plog" id="plog"></div></details>
+    <button class="btn ghost" id="finishBtn">Abgeben</button>
+  </div>
+</div></section>
+
+<!-- ENTSCHEIDUNGSKARTE -->
+<style>
+.shade{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.shade{align-items:center;padding:20px}}
+.card{background:var(--bg);width:100%;max-width:640px;max-height:94vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:rise .28s ease-out}
+@media(min-width:720px){.card{border-radius:24px}}
+@keyframes rise{from{transform:translateY(50px);opacity:0}}
+.chead{position:relative;color:#fff;padding:16px 18px 18px;background:var(--dc);flex:none}
+.chead::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff10 0 12px,transparent 12px 24px);pointer-events:none}
+.chead .top{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;opacity:.92;margin-bottom:10px}
+.chead .top .ic{font-size:15px}
+.chead .top .pill{background:#ffffff2e;border-radius:20px;padding:2px 9px}
+.chead .ttl{display:flex;gap:14px;align-items:center}
+.chead .big{width:58px;height:58px;border-radius:50%;background:#fff;color:var(--dc);display:grid;place-items:center;font-size:30px;flex:none;box-shadow:0 5px 0 #0003}
+.chead h2{font-size:25px}
+.chead p{margin:4px 0 0;font-size:14.5px;opacity:.95;line-height:1.4}
+.cbody{overflow-y:auto;padding:14px;display:grid;gap:9px;flex:1}
+.cbody .q{font-weight:800;font-size:15px;margin:0 2px 2px}
+.opt{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:11px 12px;min-height:64px;transition:transform .15s,border-color .15s}
+.opt .ab{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:light-dark(#eef3ef,#22302a);color:light-dark(#1f5a40,#7fd0a3)}
+.opt b{font-size:15px;line-height:1.3}
+.opt .cost{font-weight:800;font-size:13px;white-space:nowrap;border-radius:20px;padding:4px 10px;background:light-dark(#f1f3f0,#24302a);font-variant-numeric:tabular-nums}
+.opt .cost.free{color:var(--good);background:light-dark(#e4f5ea,#173024)}
+.opt[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 3px #f0b42966;transform:scale(1.01)}
+.opt[aria-pressed=true] .ab{background:var(--brass);color:#2d2100}
+.opt:disabled{cursor:default}
+.opt.poor{opacity:.45}
+.opt .poorl{display:block;font-size:12px;color:var(--bad);font-weight:800}
+.opt .rate{position:absolute;top:-9px;right:10px;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;color:#fff}
+.opt.r3{border-color:#d9a21b;background:light-dark(#fff9e6,#2a2412)}.opt.r3 .rate{background:#c58f0e}
+.opt.r2{border-color:#8cc9a3}.opt.r2 .rate{background:var(--good)}
+.opt.r1{border-color:#b9cbbf}.opt.r1 .rate{background:#6b7f73}
+.opt.rx{border-color:#e39b94;background:light-dark(#fdf0ee,#2b1715)}.opt.rx .rate{background:var(--bad)}
+.opt.mine{box-shadow:0 0 0 3px var(--brass)}
+.opt.mine::before{content:"Eure Wahl";position:absolute;top:-9px;left:12px;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 9px;background:var(--brass);color:#2d2100}
+.res{text-align:center;padding:6px 6px 4px}
+.res .pts{font:900 60px/1 Manrope,sans-serif;animation:pop .55s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.res h3{font-size:24px;margin:4px 0 6px}
+.res p{margin:0 auto 10px;max-width:44ch;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+.chips span{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:13.5px;border-radius:20px;padding:6px 12px;animation:pop .5s .15s both cubic-bezier(.3,1.8,.5,1)}
+.chip-money{background:var(--brass);color:#2d2100}
+.chip-loss{background:#fbe3e0;color:#8f1d14}
+.chip-bonus{color:#fff}
+.cfoot{flex:none;display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.cfoot .btn{flex:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:2px;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
+</style>
+<div class="shade hide" id="cShade" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="card" id="cCard">
+    <div class="chead" id="cHead"><div class="top" id="cTop"></div><div class="ttl"><div class="big" id="cIc"></div><div><h2 id="cTitle"></h2><p id="cText"></p></div></div></div>
+    <div class="cbody" id="cBody"></div>
+    <div class="cfoot"><button class="btn ghost" id="cBack">Später</button><button class="btn" id="cGo" disabled>Maßnahme wählen</button></div>
+  </div>
+</div>
+
+<!-- EREIGNISKARTE -->
+<style>
+.evcard{background:var(--card);width:100%;max-width:440px;border-radius:24px;overflow:hidden;animation:evin .7s cubic-bezier(.3,1.3,.5,1);box-shadow:0 30px 60px -20px #000}
+@keyframes evin{0%{transform:perspective(900px) rotateY(100deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.evhead{background:var(--ev);color:#fff;padding:18px;text-align:center;position:relative}
+.evhead::before{content:"";position:absolute;inset:8px;border:2px dashed #ffffff88;border-radius:16px;pointer-events:none}
+.evhead .kick{font-weight:800;font-size:12.5px;letter-spacing:.02em;opacity:.95}
+.evhead .big{width:66px;height:66px;margin:10px auto;border-radius:50%;background:#fff;color:var(--ev);display:grid;place-items:center;font-size:34px}
+.evhead h2{font-size:26px}
+.evbody{padding:16px;display:grid;gap:10px}
+.evbody>p{margin:0;font-size:15.5px}
+.evopt{text-align:left;background:light-dark(#fff6ef,#2a1e15);border:2px solid #f1c39f;border-radius:14px;padding:12px 14px;font-weight:700;min-height:52px}
+.evopt:hover{border-color:var(--ev)}
+.evres{text-align:center}
+.evres .pts{font:900 52px/1 Manrope,sans-serif;animation:pop .55s cubic-bezier(.3,1.8,.5,1)}
+.evres p{margin:6px 0 10px}
+</style>
+<div class="shade hide" id="eShade" role="dialog" aria-modal="true" aria-labelledby="eTitle" style="align-items:center;padding:16px">
+  <div class="evcard" id="eCard">
+    <div class="evhead"><div class="kick" id="eKick">EREIGNISKARTE</div><div class="big" id="eIc"></div><h2 id="eTitle"></h2></div>
+    <div class="evbody" id="eBody"></div>
+  </div>
+</div>
+
+<!-- ENDE -->
+<style>
+#end{padding-bottom:40px}
+.endtop{background:var(--box);color:#fff;text-align:center;padding:26px 12px 22px}
+.endtop .grp{font-weight:800;opacity:.85}
+.endtop .score{font:900 clamp(80px,24vw,130px)/1 Manrope,sans-serif;color:var(--brass);margin:6px 0 0}
+.endtop .stars{font-size:34px;letter-spacing:4px;color:var(--brass)}
+.endtop .stars s{text-decoration:none;color:#ffffff33}
+.endtop h2{font-size:28px;margin-top:4px}
+#end h3{font-size:20px;margin:0 0 12px}
+.sumgrid{display:grid;gap:10px;margin-top:10px}
+@media(min-width:640px){.sumgrid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.sumcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hl{display:grid;gap:10px}
+.hl>div{border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.hl .ab{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff}
+.hl small{display:block;font-weight:800;font-size:12px;opacity:.8}
+.hl b{display:block;line-height:1.3}
+.hl .best{background:#fff3cf;color:#3a2a00}.hl .best .ab{color:#a87a0c}
+.hl .trap{background:#fbe3e0;color:#6e1610}.hl .trap .ab{color:var(--bad)}
+.hl .ok{background:#e4f5ea;color:#0f4d2f}.hl .ok .ab{color:var(--good)}
+.more{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.more summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+.more[open]{padding-bottom:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+@media(min-width:640px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.facts b{display:block;font-size:24px;white-space:nowrap}
+.facts span{font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:12px}
+.bars .row{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:10px;align-items:center;white-space:nowrap}
+.bars .tr{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.bars .fl{height:100%;border-radius:8px;background:var(--dc)}
+.bars .n{font-weight:800;text-align:right}
+.miss{display:grid;gap:8px}
+.miss div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.miss .ab{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;background:var(--dc)}
+.miss small{display:block;color:var(--mut);font-size:13px}
+.newgame{width:100%;margin-top:22px}
+.newconf{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.newconf p{margin:0 0 12px}
+.newconf div{display:flex;gap:8px}.newconf .btn{flex:1}
+.reset{margin-top:28px;font-size:13px;color:var(--mut);background:none;border:0;text-decoration:underline;min-height:44px}
+#codeBox{display:flex;gap:8px;margin-top:6px}
+#codeBox input{flex:1;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<section id="end" class="hide">
+  <div class="endtop"><div class="grp" id="xGrp"></div><div class="score" id="xScore">0</div><div>Punkte</div><div class="stars" id="xStars"></div><h2 id="xRank"></h2></div>
+  <div class="wrap">
+    <div class="facts">
+      <div><b id="xDone">0/26</b><span>Entscheidungen</span></div>
+      <div><b id="xTop">0</b><span>Volltreffer</span></div>
+      <div><b id="xTraps">0</b><span>Fallen erwischt</span></div>
+      <div><b id="xSave">0 €</b><span>Extrabudget verdient</span></div>
+    </div>
+    <div class="sumgrid">
+      <div class="sumcard"><h3>Punkte nach Säule</h3><div class="bars" id="xBars"></div></div>
+      <div class="hl" id="xHl"></div>
+    </div>
+    <details class="more"><summary id="xMissSum">Verpasste Volltreffer</summary><div class="miss" id="xMiss"></div></details>
+    <details class="more"><summary>Alle Entscheidungen und Ereignisse</summary><div class="plog" id="xLog"></div></details>
+    <button class="btn newgame" id="resetBtn">Neues Spiel starten</button>
+    <div id="codeBox" class="hide newconf"><p>Wirklich neu starten? Euer Ergebnis wird gelöscht – notiert eure Punkte vorher auf dem Arbeitsblatt.</p><div><button class="btn ghost" id="resetNo" type="button">Abbrechen</button><button class="btn" id="resetYes" type="button">Ja, neues Spiel</button></div></div>
+  </div>
+</section>
+
+<div class="shade hide" id="qShade" style="align-items:center;padding:16px">
+  <div class="evcard" style="padding:22px;animation:rise .25s ease-out">
+    <h2 style="font-size:26px;margin-bottom:8px">Wirklich abgeben?</h2>
+    <p style="margin:0 0 16px;color:var(--mut)" id="qText">Danach könnt ihr nichts mehr entscheiden.</p>
+    <div style="display:flex;gap:8px"><button class="btn ghost" id="qNo" style="flex:1">Weiterspielen</button><button class="btn" id="qYes" style="flex:1">Abgeben</button></div>
+  </div>
+</div>
+<div id="confetti"></div>
+
+<template id="artTpl">
+<svg viewBox="0 0 800 300" aria-hidden="true">
+  <defs><linearGradient id="a-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a40"/><stop offset="1" stop-color="#3f8a62"/></linearGradient>
+  <g id="a-tree"><ellipse cx="0" cy="-44" rx="36" ry="44" fill="#3f9a62"/><ellipse cx="-11" cy="-55" rx="18" ry="21" fill="#64bf83"/><rect x="-5" y="-4" width="10" height="28" fill="#5a3f2a"/></g></defs>
+  <rect width="800" height="300" fill="url(#a-sky)"/>
+  <circle cx="700" cy="60" r="26" fill="#f7e9b0" opacity=".9"/>
+  <rect y="245" width="800" height="55" fill="#2f7a52"/><rect y="270" width="800" height="30" fill="#235f40"/>
+  <rect x="235" y="105" width="330" height="150" fill="#efe8d6"/><rect x="540" y="115" width="25" height="140" fill="#dcd1b8"/>
+  <polygon points="220,108 400,58 580,108" fill="#8b4a3a"/>
+  <rect x="325" y="110" width="150" height="26" rx="5" fill="#143a2a"/>
+  <text x="400" y="128" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="14" fill="#f0b429" letter-spacing="2">STADTPARKHOTEL</text>
+  <g fill="#ffd166"><rect x="258" y="148" width="30" height="34" rx="4"/><rect x="300" y="148" width="30" height="34" rx="4" fill="#ff9f43"/><rect x="470" y="148" width="30" height="34" rx="4"/><rect x="512" y="148" width="30" height="34" rx="4" fill="#ff9f43"/><rect x="258" y="196" width="30" height="34" rx="4" fill="#ff9f43"/><rect x="300" y="196" width="30" height="34" rx="4"/><rect x="470" y="196" width="30" height="34" rx="4"/><rect x="512" y="196" width="30" height="34" rx="4"/></g>
+  <rect x="372" y="195" width="56" height="60" rx="5" fill="#5a3f2a"/><rect x="360" y="186" width="80" height="11" fill="#f0b429"/>
+  <use href="#a-tree" x="90" y="252"/><use href="#a-tree" x="170" y="260"/><use href="#a-tree" x="640" y="256"/><use href="#a-tree" x="720" y="250"/>
+  <g id="a-pieces"></g>
+</svg>
+</template>
+
+<script>
+{
+const ICONS={"accessibility":"<circle cx=\"16\" cy=\"4\" r=\"1\"/> <path d=\"m18 19 1-7-6 1\"/> <path d=\"m5 8 3-3 5.5 3-2.36 3.5\"/> <path d=\"M4.24 14.5a5 5 0 0 0 6.88 6\"/> <path d=\"M13.76 17.5a5 5 0 0 0-6.88-6\"/>","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/> <path d=\"M10 2c1 .5 2 2 2 5\"/>","arrow-right":"<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>","arrow-right-left":"<path d=\"m16 3 4 4-4 4\"/> <path d=\"M20 7H4\"/> <path d=\"m8 21-4-4 4-4\"/> <path d=\"M4 17h16\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/> <circle cx=\"12\" cy=\"8\" r=\"6\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m4.9 4.9 14.2 14.2\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/> <path d=\"M6 12h.01M18 12h.01\"/>","bath":"<path d=\"M10 4 8 6\"/> <path d=\"M17 19v2\"/> <path d=\"M2 12h20\"/> <path d=\"M7 19v2\"/> <path d=\"M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5\"/>","bed-double":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/> <path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/> <path d=\"M12 4v6\"/> <path d=\"M2 18h20\"/>","bell-ring":"<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/> <path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/> <path d=\"M4 2C2.8 3.7 2 5.7 2 8\"/> <path d=\"M22 8c0-2.3-.8-4.3-2-6\"/>","bike":"<circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/> <circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/> <circle cx=\"15\" cy=\"5\" r=\"1\"/> <path d=\"M12 17.5V14l-3-3 4-3 2 3h2\"/>","book-a":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/> <path d=\"m8 13 4-7 4 7\"/> <path d=\"M9.1 11h5.7\"/>","book-open":"<path d=\"M12 7v14\"/> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","book-x":"<path d=\"m14.5 7-5 5\"/> <path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/> <path d=\"m9.5 7 5 5\"/>","boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/> <path d=\"m7 16.5-4.74-2.85\"/> <path d=\"m7 16.5 5-3\"/> <path d=\"M7 16.5v5.17\"/> <path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/> <path d=\"m17 16.5-5-3\"/> <path d=\"m17 16.5 4.74-2.85\"/> <path d=\"M17 16.5v5.17\"/> <path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/> <path d=\"M12 8 7.26 5.15\"/> <path d=\"m12 8 4.74-2.85\"/> <path d=\"M12 13.5V8\"/>","bus":"<path d=\"M8 6v6\"/> <path d=\"M15 6v6\"/> <path d=\"M2 12h19.6\"/> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/> <circle cx=\"7\" cy=\"18\" r=\"2\"/> <path d=\"M9 18h5\"/> <circle cx=\"16\" cy=\"18\" r=\"2\"/>","calendar":"<path d=\"M8 2v4\"/> <path d=\"M16 2v4\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/> <path d=\"M3 10h18\"/>","calendar-check":"<path d=\"M8 2v4\"/> <path d=\"M16 2v4\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/> <path d=\"M3 10h18\"/> <path d=\"m9 16 2 2 4-4\"/>","calendar-heart":"<path d=\"M3 10h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7\"/> <path d=\"M8 2v4\"/> <path d=\"M16 2v4\"/> <path d=\"M21.29 14.7a2.43 2.43 0 0 0-2.65-.52c-.3.12-.57.3-.8.53l-.34.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L17.5 22l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z\"/>","calendar-x":"<path d=\"M8 2v4\"/> <path d=\"M16 2v4\"/> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/> <path d=\"M3 10h18\"/> <path d=\"m14 14-4 4\"/> <path d=\"m10 14 4 4\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/> <circle cx=\"12\" cy=\"13\" r=\"3\"/>","car-front":"<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/> <path d=\"M7 14h.01\"/> <path d=\"M17 14h.01\"/> <rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/> <path d=\"M5 18v2\"/> <path d=\"M19 18v2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chef-hat":"<path d=\"M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z\"/> <path d=\"M6 17h12\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/> <path d=\"M12 11h4\"/> <path d=\"M12 16h4\"/> <path d=\"M8 11h.01\"/> <path d=\"M8 16h.01\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <polyline points=\"12 6 12 12 16 14\"/>","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/> <path d=\"M16 14v6\"/> <path d=\"M8 14v6\"/> <path d=\"M12 16v6\"/>","coffee":"<path d=\"M10 2v2\"/> <path d=\"M14 2v2\"/> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/> <path d=\"M6 2v2\"/>","coins":"<circle cx=\"8\" cy=\"8\" r=\"6\"/> <path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/> <path d=\"M7 6h1v4\"/> <path d=\"m16.71 13.88.7.71-2.82 2.82\"/>","concierge-bell":"<path d=\"M3 20a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1Z\"/> <path d=\"M20 16a8 8 0 1 0-16 0\"/> <path d=\"M12 4v4\"/> <path d=\"M10 4h4\"/>","cup-soda":"<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/> <path d=\"M5 8h14\"/> <path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/> <path d=\"m12 8 1-6h2\"/>","disc":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <circle cx=\"12\" cy=\"12\" r=\"2\"/>","door-open":"<path d=\"M13 4h3a2 2 0 0 1 2 2v14\"/> <path d=\"M2 20h3\"/> <path d=\"M13 20h9\"/> <path d=\"M10 12v.01\"/> <path d=\"M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z\"/>","droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/> <path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/> <path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/> <path d=\"m21.5 21.5-1.4-1.4\"/> <path d=\"M3.9 3.9 2.5 2.5\"/> <path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","factory":"<path d=\"M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/> <path d=\"M17 18h1\"/> <path d=\"M12 18h1\"/> <path d=\"M7 18h1\"/>","fan":"<path d=\"M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z\"/> <path d=\"M12 12v.01\"/>","file-badge":"<path d=\"M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\"/> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/> <path d=\"M5 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z\"/> <path d=\"M7 16.5 8 22l-3-1-3 1 1-5.5\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/> <path d=\"M10 9H8\"/> <path d=\"M16 13H8\"/> <path d=\"M16 17H8\"/>","files":"<path d=\"M20 7h-3a2 2 0 0 1-2-2V2\"/> <path d=\"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z\"/> <path d=\"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8\"/>","flower":"<circle cx=\"12\" cy=\"12\" r=\"3\"/> <path d=\"M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5\"/> <path d=\"M12 7.5V9\"/> <path d=\"M7.5 12H9\"/> <path d=\"M16.5 12H15\"/> <path d=\"M12 16.5V15\"/> <path d=\"m8 8 1.88 1.88\"/> <path d=\"M14.12 9.88 16 8\"/> <path d=\"m8 16 1.88-1.88\"/> <path d=\"M14.12 14.12 16 16\"/>","flower-2":"<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/> <circle cx=\"12\" cy=\"8\" r=\"2\"/> <path d=\"M12 10v12\"/> <path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\"/> <path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\"/>","gauge":"<path d=\"m12 14 4-4\"/> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/> <path d=\"M12 8v13\"/> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\"/> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\"/>","glass-water":"<path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z\"/> <path d=\"M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/> <path d=\"M2 12h20\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/> <path d=\"M22 10v6\"/> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","hand":"<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","hand-helping":"<path d=\"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14\"/> <path d=\"m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/> <path d=\"m2 13 6 6\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/> <path d=\"m21 3 1 11h-2\"/> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/> <path d=\"M3 4h8\"/>","heart":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>","heart-handshake":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/> <path d=\"M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66\"/> <path d=\"m18 15-2-2\"/> <path d=\"m15 18-2-2\"/>","heart-pulse":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/> <circle cx=\"9\" cy=\"9\" r=\"2\"/> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"/> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","lamp":"<path d=\"M8 2h8l4 10H4L8 2Z\"/> <path d=\"M12 12v6\"/> <path d=\"M8 22v-2c0-1.1.9-2 2-2h4a2 2 0 0 1 2 2v2H8Z\"/>","landmark":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\"/> <line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\"/> <line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\"/> <line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\"/> <line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\"/> <polygon points=\"12 2 20 7 4 7\"/>","languages":"<path d=\"m5 8 6 6\"/> <path d=\"m4 14 6-6 2-3\"/> <path d=\"M2 5h12\"/> <path d=\"M7 2h1\"/> <path d=\"m22 22-5-10-5 10\"/> <path d=\"M14 18h6\"/>","laptop":"<path d=\"M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16\"/>","layers":"<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/> <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/> <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/>","leaf":"<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/> <path d=\"M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/> <path d=\"M9 18h6\"/> <path d=\"M10 22h4\"/>","list-checks":"<path d=\"m3 17 2 2 4-4\"/> <path d=\"m3 7 2 2 4-4\"/> <path d=\"M13 6h8\"/> <path d=\"M13 12h8\"/> <path d=\"M13 18h8\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","mail":"<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>","mail-check":"<path d=\"M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8\"/> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/> <path d=\"m16 19 2 2 4-4\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/> <path d=\"M15 5.764v15\"/> <path d=\"M9 3.236v15\"/>","megaphone":"<path d=\"m3 11 18-5v12L3 14v-3z\"/> <path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>","message-circle":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","messages-square":"<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\"/> <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\"/>","monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","newspaper":"<path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2\"/> <path d=\"M18 14h-8\"/> <path d=\"M15 18h-5\"/> <path d=\"M10 6h8v4h-8V6Z\"/>","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/> <path d=\"M2 6h4\"/> <path d=\"M2 10h4\"/> <path d=\"M2 14h4\"/> <path d=\"M2 18h4\"/> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/> <path d=\"M12 22V12\"/> <path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/> <path d=\"m7.5 4.27 9 5.15\"/>","package-open":"<path d=\"M12 22v-9\"/> <path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/> <path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/> <path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","package-x":"<path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\"/> <path d=\"m7.5 4.27 9 5.15\"/> <polyline points=\"3.29 7 12 12 20.71 7\"/> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\"/> <path d=\"m17 13 5 5m-5 0 5-5\"/>","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\"/> <path d=\"M4 3h.01\"/> <path d=\"M22 8h.01\"/> <path d=\"M15 2h.01\"/> <path d=\"M22 20h.01\"/> <path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/> <path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/> <path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/> <path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>","percent":"<line x1=\"19\" x2=\"5\" y1=\"5\" y2=\"19\"/> <circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/> <circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>","phone":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","presentation":"<path d=\"M2 3h20\"/> <path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/> <path d=\"m7 21 5-5 5 5\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/> <path d=\"M21 21v.01\"/> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/> <path d=\"M3 12h.01\"/> <path d=\"M12 3h.01\"/> <path d=\"M12 16v.01\"/> <path d=\"M16 12h1\"/> <path d=\"M21 12v.01\"/> <path d=\"M12 21v-1\"/>","recycle":"<path d=\"M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5\"/> <path d=\"M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12\"/> <path d=\"m14 16-3 3 3 3\"/> <path d=\"M8.293 13.596 7.196 9.5 3.1 10.598\"/> <path d=\"m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843\"/> <path d=\"m13.378 9.633 4.096 1.098 1.097-4.096\"/>","refrigerator":"<path d=\"M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z\"/> <path d=\"M5 10h14\"/> <path d=\"M15 7v6\"/>","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/>","salad":"<path d=\"M7 21h10\"/> <path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/> <path d=\"M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1\"/> <path d=\"m13 12 4-4\"/> <path d=\"M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2\"/>","scan-eye":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/> <circle cx=\"12\" cy=\"12\" r=\"1\"/> <path d=\"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0\"/>","scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/> <path d=\"M8.12 8.12 12 12\"/> <path d=\"M20 4 8.12 15.88\"/> <circle cx=\"6\" cy=\"18\" r=\"3\"/> <path d=\"M14.8 14.8 20 20\"/>","scroll":"<path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","shirt":"<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z\"/>","shopping-cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/> <circle cx=\"19\" cy=\"21\" r=\"1\"/> <path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","shower-head":"<path d=\"m4 4 2.5 2.5\"/> <path d=\"M13.5 6.5a4.95 4.95 0 0 0-7 7\"/> <path d=\"M15 5 5 15\"/> <path d=\"M14 17v.01\"/> <path d=\"M10 16v.01\"/> <path d=\"M13 13v.01\"/> <path d=\"M16 10v.01\"/> <path d=\"M11 20v.01\"/> <path d=\"M17 14v.01\"/> <path d=\"M20 11v.01\"/>","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/> <path d=\"M12 18h.01\"/>","smile":"<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/> <line x1=\"9\" x2=\"9.01\" y1=\"9\" y2=\"9\"/> <line x1=\"15\" x2=\"15.01\" y1=\"9\" y2=\"9\"/>","soup":"<path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/> <path d=\"M7 21h10\"/> <path d=\"M19.5 12 22 6\"/> <path d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/> <path d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/> <path d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/> <path d=\"M20 3v4\"/> <path d=\"M22 5h-4\"/> <path d=\"M4 17v2\"/> <path d=\"M5 18H3\"/>","sprout":"<path d=\"M7 20h10\"/> <path d=\"M10 20c5.5-2.5.8-6.4 3-10\"/> <path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\"/> <path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","star-off":"<path d=\"M8.34 8.34 2 9.27l5 4.87L5.82 21 12 17.77 18.18 21l-.59-3.43\"/> <path d=\"M18.42 12.76 22 9.27l-6.91-1L12 2l-1.44 2.91\"/> <line x1=\"2\" x2=\"22\" y1=\"2\" y2=\"22\"/>","sticky-note":"<path d=\"M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z\"/> <path d=\"M15 3v4a2 2 0 0 0 2 2h4\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/> <path d=\"M12 2v2\"/> <path d=\"M12 20v2\"/> <path d=\"m4.93 4.93 1.41 1.41\"/> <path d=\"m17.66 17.66 1.41 1.41\"/> <path d=\"M2 12h2\"/> <path d=\"M20 12h2\"/> <path d=\"m6.34 17.66-1.41 1.41\"/> <path d=\"m19.07 4.93-1.41 1.41\"/>","tablet-smartphone":"<rect width=\"10\" height=\"14\" x=\"3\" y=\"8\" rx=\"2\"/> <path d=\"M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4\"/> <path d=\"M8 18h.01\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","thermometer":"<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\"/> <path d=\"M13 5v2\"/> <path d=\"M13 17v2\"/> <path d=\"M13 11v2\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/> <circle cx=\"12\" cy=\"14\" r=\"8\"/>","timer-off":"<path d=\"M10 2h4\"/> <path d=\"M4.6 11a8 8 0 0 0 1.7 8.7 8 8 0 0 0 8.7 1.7\"/> <path d=\"M7.4 7.4a8 8 0 0 1 10.3 1 8 8 0 0 1 .9 10.2\"/> <path d=\"m2 2 20 20\"/> <path d=\"M12 12v-2\"/>","tractor":"<path d=\"m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20\"/> <path d=\"M16 18h-5\"/> <path d=\"M18 5a1 1 0 0 0-1 1v5.573\"/> <path d=\"M3 4h8.129a1 1 0 0 1 .99.863L13 11.246\"/> <path d=\"M4 11V4\"/> <path d=\"M7 15h.01\"/> <path d=\"M8 10.1V4\"/> <circle cx=\"18\" cy=\"18\" r=\"2\"/> <circle cx=\"7\" cy=\"15\" r=\"5\"/>","trash":"<path d=\"M3 6h18\"/> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/>","trash-2":"<path d=\"M3 6h18\"/> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","tree-deciduous":"<path d=\"M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z\"/> <path d=\"M12 19v3\"/>","trees":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\"/> <path d=\"M7 16v6\"/> <path d=\"M13 19v3\"/> <path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>","trophy":"<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/> <path d=\"M4 22h16\"/> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/>","truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/> <path d=\"M15 18H9\"/> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/> <circle cx=\"17\" cy=\"18\" r=\"2\"/> <circle cx=\"7\" cy=\"18\" r=\"2\"/>","user-minus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/> <line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round-minus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/> <circle cx=\"10\" cy=\"8\" r=\"5\"/> <path d=\"M22 19h-6\"/>","user-x":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/> <line x1=\"17\" x2=\"22\" y1=\"8\" y2=\"13\"/> <line x1=\"22\" x2=\"17\" y1=\"8\" y2=\"13\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/> <circle cx=\"9\" cy=\"7\" r=\"4\"/> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","users-round":"<path d=\"M18 21a8 8 0 0 0-16 0\"/> <circle cx=\"10\" cy=\"8\" r=\"5\"/> <path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/> <path d=\"M7 2v20\"/> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","utensils-crossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\"/> <path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7\"/> <path d=\"m2.1 21.8 6.4-6.3\"/> <path d=\"m19 5-7 7\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/> <path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/>","wine":"<path d=\"M8 22h8\"/> <path d=\"M7 10h10\"/> <path d=\"M12 15v7\"/> <path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z\"/>","wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>"};
+/* Räume des Spielbretts */
+const ROOMS={
+ kueche:{n:'Küche & Restaurant',i:'chef-hat',f:'f-kueche'},
+ zimmer:{n:'Zimmer & Bäder',i:'bed-double',f:'f-zimmer'},
+ technik:{n:'Haustechnik',i:'zap',f:'f-technik'},
+ rezeption:{n:'Rezeption & Marketing',i:'concierge-bell',f:'f-rezeption'},
+ personal:{n:'Personalbereich',i:'users',f:'f-personal'},
+ hof:{n:'Hof & Park',i:'trees',f:'f-hof'}};
+/* Herausforderungen. o = 5 Maßnahmen in fester Reihenfolge:
+   [0] stark (+3), [1] mittel (+2), [2] mittel (+2), [3] schwach (+1), [4] Falle (x Punkte, Geld weg)
+   n Name, c Kosten, s Extrabudget (Einsparung/Mehreinnahme), i Icon, b Bonus-Säule (+1), f Feedback */
+const CH=[
+{id:'e4',d:'oek',r:'kueche',i:'trash-2',t:'Buffet-Reste im Müll',x:'Täglich landen rund 25 kg Lebensmittel vom Frühstücksbuffet in der Tonne.',o:[
+ {n:'Buffet kleiner bestücken und öfter nachfüllen',c:0,s:3000,i:'utensils',b:'oko',f:'Es bleibt kaum noch etwas übrig – und es wird weniger Ware eingekauft. Kostet nichts!'},
+ {n:'Reste an die Tafel oder Foodsharing geben',c:0,s:0,i:'heart-handshake',b:'soz',f:'Gutes Essen hilft Menschen statt im Müll zu landen. Die Menge der Reste bleibt aber gleich.'},
+ {n:'Kleinere Teller am Buffet',c:500,s:1000,i:'disc',f:'Gäste nehmen sich weniger auf einmal und lassen weniger liegen.'},
+ {n:'Schild: „Bitte nur nehmen, was ihr esst“',c:50,s:200,i:'file-text',f:'Gut gemeint, aber Schilder ändern das Verhalten nur wenig.'},
+ {n:'Frühstücksbuffet ganz abschaffen',c:0,x:-2,i:'ban',f:'Kein Abfall mehr – aber auch keine zufriedenen Gäste und viel weniger Umsatz.'}]},
+{id:'e6',d:'oek',r:'kueche',i:'cup-soda',t:'Berge von Einweg-Plastik',x:'Portionspackungen, Strohhalme und Mini-Shampoos – jeden Tag säckeweise Plastikmüll.',o:[
+ {n:'Spender und Gläser statt Portionspackungen und Mini-Fläschchen',c:3000,s:1500,i:'package-open',b:'oko',f:'Nachfüllen statt wegwerfen: Tausende Verpackungen weniger – und billiger im Einkauf.'},
+ {n:'Leitungswasser in Karaffen statt Flaschen',c:600,s:1500,i:'glass-water',f:'Keine Plastikflaschen mehr schleppen und entsorgen. Nürnberger Leitungswasser ist top.'},
+ {n:'Mehrweg-Becher für Kaffee to go',c:800,s:500,i:'coffee',f:'Pfandbecher statt Einweg – weniger Müll jeden Tag.'},
+ {n:'Strohhalme nur noch auf Nachfrage',c:0,s:100,i:'cup-soda',f:'Ein kleiner Schritt – der große Plastikberg bleibt.'},
+ {n:'Bambus-Einwegbecher statt Plastikbecher',c:1500,x:-2,i:'leaf',f:'Klingt grün, ist aber wieder Einweg – oft sogar mit Kunststoff verklebt.'}]},
+{id:'e9',d:'oek',r:'kueche',i:'plane',t:'Erdbeeren im Winter',x:'Im Januar Erdbeeren aus Übersee, das Fleisch vom billigsten Großhändler.',o:[
+ {n:'Regionale Lieferanten aus dem Knoblauchsland',c:4000,s:0,i:'tractor',b:'soz',f:'Kurze Wege, frische Qualität – und die Betriebe in der Region profitieren.'},
+ {n:'Saisonale Speisekarte',c:0,s:1500,i:'sprout',f:'Was gerade wächst, ist frischer, günstiger und muss nicht eingeflogen werden.'},
+ {n:'Täglich ein vegetarisches Gericht',c:0,s:1000,i:'salad',f:'Weniger Fleisch spart viel CO₂ – und Gemüse ist günstiger.'},
+ {n:'Erdbeeren nur noch am Wochenende',c:0,s:200,i:'calendar',f:'Etwas weniger Flugware – aber das Grundproblem bleibt.'},
+ {n:'Bio-Erdbeeren aus Übersee einfliegen',c:1500,x:-2,i:'plane',f:'Bio hilft wenig, wenn die Ware um die halbe Welt fliegt.'}]},
+{id:'w2',d:'oko',r:'kueche',i:'package-x',t:'Ware verdirbt im Lager',x:'Lebensmittel laufen ab, trotzdem wird regelmäßig zu viel bestellt.',o:[
+ {n:'FIFO-Prinzip und Lagerschulung',c:300,s:3000,i:'arrow-right-left',b:'oek',f:'First in – first out: Ältere Ware zuerst. Fast nichts verdirbt mehr.'},
+ {n:'Digitales Bestellsystem mit Mindestbeständen',c:3000,s:2000,i:'tablet-smartphone',f:'Bestellt wird nur noch, was wirklich gebraucht wird.'},
+ {n:'Tagesgericht nach Lagerbestand planen',c:0,s:1500,i:'clipboard-list',f:'Was bald abläuft, kommt auf die Karte – clever und kostenlos.'},
+ {n:'Lager einmal gründlich aufräumen',c:0,s:300,i:'package',f:'Für den Moment ordentlich – ohne System ist das Chaos bald zurück.'},
+ {n:'Alles in Großpackungen bestellen, wegen Mengenrabatt',c:0,x:-2,i:'boxes',f:'Rabatt bringt nichts, wenn die Hälfte verdirbt.'}]},
+
+{id:'w6',d:'oko',r:'kueche',i:'wine',t:'Restaurant abends leer',x:'Abends sitzen im Restaurant „Parkblick“ kaum Gäste – das Personal ist trotzdem da.',o:[
+ {n:'Regionale Abendkarte und Terrasse für Stadtpark-Besucher',c:3000,s:4000,i:'chef-hat',b:'oek',f:'Auch Nürnberger kommen jetzt zum Essen – mit regionalen Gerichten.'},
+ {n:'Kochkurse und Themenabende',c:1000,s:2500,i:'calendar-heart',f:'Events füllen das Restaurant und bringen neue Gäste.'},
+ {n:'Feierabend-Angebot für Tagungsgäste',c:0,s:1500,i:'presentation',f:'Wer im Haus tagt, isst auch im Haus.'},
+ {n:'Kreidetafel mit Tagesgericht vor die Tür',c:100,s:300,i:'sticky-note',f:'Ein paar Spaziergänger schauen rein – nicht viel mehr.'},
+ {n:'All-you-can-eat-Buffet für 9,90 €',c:0,x:-2,i:'ban',f:'Voll, aber mit Verlust – und es landet noch mehr Essen im Müll.'}]},
+{id:'e2',d:'oek',r:'zimmer',i:'thermometer',t:'Heizen bei offenem Fenster',x:'In leeren Zimmern laufen die Heizkörper – oft bei gekipptem Fenster.',o:[
+ {n:'Smarte Thermostate mit Fensterkontakt',c:12000,s:4000,i:'thermometer',b:'oko',f:'Fenster auf oder Zimmer leer? Die Heizung regelt automatisch herunter.'},
+ {n:'Schlüsselkarten-Schalter: Strom aus beim Verlassen',c:7000,s:2500,i:'key-round',f:'Ohne Karte im Schalter gehen Licht und Heizung im Zimmer zurück.'},
+ {n:'Housekeeping dreht in leeren Zimmern die Heizung runter',c:0,s:1000,i:'hand',f:'Kostet nichts, hilft spürbar – wenn alle mitdenken.'},
+ {n:'Hinweisschild: „Heizung aus beim Lüften“',c:200,s:300,i:'bell-ring',f:'Manche Gäste machen mit, viele übersehen es.'},
+ {n:'Fenster in den Zimmern abschließen',c:0,x:-2,i:'lock',f:'Gäste können nicht mehr lüften: Ärger, schlechte Luft und Schimmelgefahr.'}]},
+{id:'e7',d:'oek',r:'zimmer',i:'bath',t:'Täglich neue Hand\u00ADtücher',x:'Handtücher und Bettwäsche werden jeden Tag gewechselt – auch bei einer Woche Aufenthalt.',o:[
+ {n:'Handtuch-Regel: Wechsel nur auf Wunsch',c:300,s:2000,i:'bath',b:'oko',f:'Weniger Wäsche heißt weniger Wasser, Waschmittel und Energie – und weniger Kosten.'},
+ {n:'„Grüne Option“: Gast verzichtet auf Reinigung, bekommt einen Drink',c:500,s:1500,i:'gift',f:'Gäste machen gern mit, wenn es eine kleine Belohnung gibt.'},
+ {n:'Wäscherei mit Umweltzeichen beauftragen',c:1000,s:0,i:'shirt',f:'Umweltfreundlicher gewaschen – aber immer noch täglich.'},
+ {n:'Hinweiskarte im Bad',c:100,s:300,i:'file-text',f:'Ohne klare Regel ändert sich wenig.'},
+ {n:'Einweg-Handtücher aus Papier',c:2000,x:-2,i:'scroll',f:'Papiermüll statt Waschen – das ist noch schlechter für die Umwelt.'}]},
+{id:'e8',d:'oek',r:'zimmer',i:'droplets',t:'Wasser\u00ADverschwendung',x:'Alte Duschköpfe, tropfende Hähne, eine Spülmaschine von 2004.',o:[
+ {n:'Spar-Duschköpfe und Perlatoren',c:2500,s:2000,i:'shower-head',b:'oko',f:'Bis zu 50 % weniger Wasser – die Gäste merken kaum einen Unterschied.'},
+ {n:'Neue sparsame Spülmaschine',c:15000,s:3000,i:'waves',f:'Spart viel Wasser und Strom – aber eine große Investition.'},
+ {n:'Regenwasser für Garten und WC',c:5000,s:1000,i:'cloud-rain',f:'Fürs Gießen und Spülen braucht man kein Trinkwasser.'},
+ {n:'Tropfende Hähne reparieren lassen',c:300,s:300,i:'wrench',f:'Richtig, aber nur ein kleiner Teil des Problems.'},
+ {n:'Plastikgeschirr statt Porzellan',c:1500,x:-2,i:'utensils-crossed',f:'Spart Spülwasser, produziert aber Berge an Müll.'}]},
+{id:'s6',d:'soz',r:'zimmer',i:'accessibility',t:'Nicht barrierefrei',x:'Gäste im Rollstuhl müssen abgewiesen werden.',o:[
+ {n:'Ein Zimmer komplett barrierefrei umbauen',c:18000,s:2000,i:'accessibility',b:'oko',f:'Alle sind willkommen – und eine neue Zielgruppe bucht. Teuer, aber stark.'},
+ {n:'Rampe und breitere Türen am Eingang',c:6000,s:1000,i:'door-open',f:'Der erste Schritt: Alle kommen ins Haus.'},
+ {n:'Team schulen, Gäste mit Handicap gut zu begleiten',c:300,s:0,i:'hand-helping',f:'Freundliche Hilfe macht viel aus – baulich ändert sich aber nichts.'},
+ {n:'Gäste an ein Partnerhotel verweisen',c:0,s:0,i:'arrow-right',f:'Höflich, aber die Gäste sind bei euch weiterhin nicht willkommen.'},
+ {n:'„Barrierefrei“ auf die Website schreiben',c:0,x:-3,i:'globe',f:'Falsches Versprechen: Die Gäste stehen dann vor der Treppe. Das ist unfair und schadet dem Ruf.'}]},
+
+{id:'e1',d:'oek',r:'technik',i:'lightbulb',t:'Licht brennt dauernd',x:'Flure, Treppenhaus und leere Tagungsräume sind rund um die Uhr hell.',o:[
+ {n:'Bewegungsmelder in Fluren und Treppenhaus',c:3000,s:1500,i:'scan-eye',b:'oko',f:'Licht brennt nur noch, wenn jemand da ist – spart Strom und Geld.'},
+ {n:'LED-Lampen im ganzen Haus',c:6000,s:2500,i:'lightbulb',f:'LEDs brauchen viel weniger Strom – in leeren Fluren brennen sie aber trotzdem.'},
+ {n:'Zeitschaltuhren für die Tagungsräume',c:1000,s:800,i:'timer',f:'Abends geht das Licht automatisch aus.'},
+ {n:'Zettel „Bitte Licht ausmachen“',c:50,s:0,i:'sticky-note',f:'Gut gemeint, aber niemand fühlt sich zuständig.'},
+ {n:'Flure nachts ganz dunkel lassen',c:0,x:-2,i:'moon',f:'Unfallgefahr für Gäste und Personal – Sicherheit geht vor!'}]},
+{id:'e3',d:'oek',r:'technik',i:'factory',t:'Strom aus Kohle und Gas',x:'Das Hotel bezieht 100 % fossilen Strom.',o:[
+ {n:'Solaranlage aufs Dach',c:30000,s:8000,i:'sun',b:'oko',f:'Eigener Sonnenstrom: klimafreundlich und auf Dauer viel günstiger. Große Investition!'},
+ {n:'Wechsel zu einem Ökostrom-Anbieter',c:1000,s:0,i:'leaf',f:'Sofort weniger CO₂ – kostet kaum mehr.'},
+ {n:'Wärmerückgewinnung aus der Küche',c:9000,s:2500,i:'fan',f:'Die Abwärme von Herd und Spülmaschine heizt mit.'},
+ {n:'Stromspar-Aktionswoche fürs Team',c:0,s:300,i:'megaphone',f:'Eine Woche lang achtsam – danach schläft es oft wieder ein.'},
+ {n:'Nur CO₂-Zertifikate kaufen, sonst nichts ändern',c:3000,x:-2,i:'file-badge',f:'Freikaufen statt selbst einsparen – das ist keine echte Lösung.'}]},
+{id:'w1',d:'oko',r:'technik',i:'zap',t:'Energie\u00ADkosten +40 %',x:'Die Rechnung für Strom und Heizung ist im letzten Jahr explodiert.',o:[
+ {n:'Energieberatung und Energiemanager im Haus',c:3000,s:5000,i:'gauge',b:'oek',f:'Jemand kümmert sich systematisch: Die größten Stromfresser werden gefunden und abgestellt.'},
+ {n:'Alte Kühlgeräte gegen sparsame tauschen',c:8000,s:2500,i:'refrigerator',f:'Kühlräume laufen rund um die Uhr – neue Geräte sparen jeden Tag.'},
+ {n:'Strompreis neu verhandeln, Anbieter wechseln',c:0,s:2000,i:'handshake',f:'Ein besserer Vertrag spart Geld – der Verbrauch bleibt aber gleich.'},
+ {n:'Energiespar-Tipps im Mitarbeiter-Newsletter',c:0,s:200,i:'mail',f:'Lesen viele, umsetzen wenige.'},
+ {n:'Riesige LED-Werbewand an der Fassade',c:12000,x:-2,i:'monitor',f:'Teuer und frisst rund um die Uhr Strom – das Gegenteil von Sparen.'}]},
+
+{id:'w3',d:'oko',r:'rezeption',i:'percent',t:'18 % Provision ans Portal',x:'Fast alle Buchungen laufen über ein großes Onlineportal.',o:[
+ {n:'Eigene Website mit Direktbuchung und Bonus',c:6000,s:6000,i:'globe',f:'Jede Direktbuchung spart 18 % Provision – das summiert sich schnell.'},
+ {n:'Stammgäste-Programm mit Direktbuchung',c:1000,s:3000,i:'heart',b:'soz',f:'Wer wiederkommt, bucht direkt – und fühlt sich wertgeschätzt.'},
+ {n:'Instagram und Social Media pflegen',c:500,s:1500,i:'camera',f:'Mehr Sichtbarkeit bringt mehr direkte Anfragen.'},
+ {n:'Telefonnummer größer auf die Website',c:0,s:300,i:'phone',f:'Ein kleiner Schubs – mehr nicht.'},
+ {n:'Auf noch mehr Portalen anbieten',c:0,x:-2,i:'layers',f:'Noch mehr Provision – das Problem wird größer statt kleiner.'}]},
+{id:'w4',d:'oko',r:'rezeption',i:'bed-double',t:'Leere Zimmer unter der Woche',x:'Von Montag bis Donnerstag sind nur 48 % der Zimmer belegt.',o:[
+ {n:'Tagungs-Pakete für Firmen',c:2000,s:5000,i:'presentation',f:'Firmen tagen unter der Woche – Zimmer, Räume und Restaurant werden voll.'},
+ {n:'Kooperation mit der Messe Nürnberg',c:500,s:3000,i:'handshake',f:'Messegäste übernachten vor allem unter der Woche.'},
+ {n:'Kultur-Pakete mit Theater und Museen',c:800,s:2000,i:'ticket',b:'soz',f:'Städtereisende kommen auch mal unter der Woche.'},
+ {n:'Flyer in der Fußgängerzone verteilen',c:300,s:300,i:'file-text',f:'Erreicht kaum die richtigen Gäste.'},
+ {n:'Preise radikal halbieren',c:0,x:-2,i:'tag',f:'Volle Zimmer, aber jede Nacht Verlust. Das ist nicht wirtschaftlich nachhaltig.'}]},
+{id:'w5',d:'oko',r:'rezeption',i:'star-off',t:'Schlechte Bewertungen',x:'Online heißt es: „altmodisch“ und „unfreundlicher Empfang“.',o:[
+ {n:'Service-Schulung fürs ganze Team',c:2000,s:2500,i:'smile',b:'soz',f:'Freundlicher Service = bessere Bewertungen = mehr Gäste.'},
+ {n:'Echtes Umwelt-Siegel nach Prüfung',c:2500,s:2000,i:'award',f:'Unabhängig geprüft macht echte Arbeit sichtbar – das Gegenteil von Greenwashing.'},
+ {n:'Auf jede Bewertung persönlich antworten',c:0,s:1000,i:'message-circle',f:'Zeigt: Hier hört man zu und wird besser.'},
+ {n:'Neue Fotos auf die Website',c:500,s:300,i:'image',f:'Hübscher – aber der Empfang bleibt unfreundlich.'},
+ {n:'Gekaufte 5-Sterne-Bewertungen',c:1000,x:-3,i:'star',f:'Fake-Bewertungen täuschen Gäste, sind unfair und können sogar verboten sein.'}]},
+
+{id:'e11',d:'oek',r:'rezeption',i:'printer',t:'Papierflut an der Rezeption',x:'Jede Rechnung, jede Info und jeder Prospekt wird ausgedruckt.',o:[
+ {n:'Digitaler Check-in und Rechnung per E-Mail',c:2000,s:1500,i:'mail-check',b:'oko',f:'Spart Papier, Druckerfarbe und Zeit an der Rezeption.'},
+ {n:'QR-Code statt Prospekt im Zimmer',c:300,s:800,i:'qr-code',f:'Alle Infos aktuell auf dem Handy – kein Nachdrucken mehr.'},
+ {n:'Recyclingpapier verwenden',c:200,s:0,i:'recycle',f:'Besser für den Wald – gedruckt wird aber genauso viel.'},
+ {n:'Doppelseitig drucken',c:0,s:200,i:'files',f:'Halbiert das Papier – ein kleiner Schritt.'},
+ {n:'Neue Gäste-Infomappe in Hochglanz drucken',c:1500,x:-2,i:'book-a',f:'Noch mehr Papier – und schnell veraltet.'}]},
+{id:'s1',d:'soz',r:'personal',i:'user-minus',t:'9 Kündi\u00ADgungen im Jahr',x:'Hohe Fluktuation: Ständig gehen Leute, ständig wird neu gesucht.',o:[
+ {n:'Tariflohn und Treueprämie',c:10000,s:3000,i:'banknote',b:'oko',f:'Faire Bezahlung hält Fachkräfte – weniger Kündigungen sparen teure Personalsuche.'},
+ {n:'Regelmäßige Mitarbeitergespräche',c:0,s:1000,i:'messages-square',f:'Probleme früh erkennen, bevor jemand kündigt.'},
+ {n:'Teamevents und echte Wertschätzung',c:1000,s:500,i:'party-popper',f:'Wer sich gesehen fühlt, bleibt lieber.'},
+ {n:'Obstkorb im Pausenraum',c:200,s:0,i:'apple',f:'Nett, aber deswegen bleibt niemand.'},
+ {n:'Löhne kürzen, um Geld zu sparen',c:0,x:-3,i:'scissors',f:'Spart kurz Geld, aber dann kündigen noch mehr. Das Gegenteil von sozial!'}]},
+{id:'s2',d:'soz',r:'personal',i:'calendar-x',t:'Dienstplan kommt zu spät',x:'Der Plan hängt erst zwei Tage vorher aus, Überstunden werden nicht ausgeglichen.',o:[
+ {n:'Dienstplan 3 Wochen vorher und Überstundenkonto',c:0,s:1500,i:'calendar-check',b:'oko',f:'Planbare Freizeit und Ausgleich halten Leute im Betrieb. Kostet nichts!'},
+ {n:'Flexible Arbeitszeiten und Wunschfrei',c:0,s:1000,i:'clock',f:'Wer Familie und Hobbys planen kann, ist zufriedener.'},
+ {n:'Dienstplan-App für alle',c:1500,s:500,i:'smartphone',f:'Alle sehen Änderungen sofort – das hilft beim Planen.'},
+ {n:'Dienstplan einen Tag früher aushängen',c:0,s:0,i:'calendar',f:'Drei statt zwei Tage – immer noch viel zu kurzfristig.'},
+ {n:'Stellen streichen, der Rest macht Überstunden',c:0,x:-3,i:'user-round-minus',f:'Kurzfristig billiger, aber das Team brennt aus und kündigt.'}]},
+{id:'s3',d:'soz',r:'personal',i:'graduation-cap',t:'Azubis nur am Spülen',x:'Einen Ausbildungsplan gibt es nicht.',o:[
+ {n:'Ausbildungsplan und fester Ausbilder',c:2000,s:1000,i:'graduation-cap',b:'oko',f:'Gut ausgebildete Azubis sind die Fachkräfte von morgen.'},
+ {n:'Azubis durch alle Abteilungen rotieren lassen',c:0,s:0,i:'rotate-cw',f:'Küche, Service, Rezeption, Etage: So lernen sie den ganzen Betrieb kennen.'},
+ {n:'Azubi-Projekt: eigenes Nachhaltigkeits-Team',c:500,s:500,i:'users-round',f:'Azubis übernehmen Verantwortung – und bringen frische Ideen.'},
+ {n:'Einmal im Monat dürfen Azubis in den Service',c:0,s:0,i:'concierge-bell',f:'Ein Anfang, aber noch keine Ausbildung.'},
+ {n:'Azubis statt Fachkräfte einsetzen',c:0,x:-3,i:'user-x',f:'Azubis sind zum Lernen da, nicht als billige Arbeitskräfte.'}]},
+{id:'s4',d:'soz',r:'personal',i:'book-x',t:'Keine Weiter\u00ADbildung',x:'Niemand im Team lernt dazu.',o:[
+ {n:'Weiterbildungen: Barista, Sommelier, Ausbilderschein',c:4000,s:0,i:'book-open',f:'Wer sich entwickeln kann, bleibt motiviert – und die Gäste merken es.'},
+ {n:'Mentoring: Erfahrene begleiten Neue',c:500,s:500,i:'users-round',f:'Wissen wird weitergegeben, Neue fühlen sich schneller wohl.'},
+ {n:'Online-Kurse in der Arbeitszeit',c:1000,s:0,i:'laptop',f:'Flexibel lernen, ohne Freizeit zu opfern.'},
+ {n:'Fachzeitschrift im Pausenraum',c:100,s:0,i:'newspaper',f:'Wer Zeit hat, blättert mal rein.'},
+ {n:'Weiterbildung nur auf eigene Kosten in der Freizeit',c:0,x:-2,i:'wallet',f:'So bildet sich niemand weiter – und gute Leute gehen.'}]},
+{id:'s5',d:'soz',r:'personal',i:'coffee',t:'Dunkler Pausen\u00ADraum',x:'Pause im fensterlosen Keller, Personalessen gibt es nicht.',o:[
+ {n:'Neuer Pausenraum mit Tageslicht und Personalessen',c:8000,s:0,i:'sun',f:'Echte Erholung und eine warme Mahlzeit: Wertschätzung, die man spürt.'},
+ {n:'Kostenloses Personalessen',c:4000,s:0,i:'soup',f:'Eine warme Mahlzeit pro Schicht hält fit und zufrieden.'},
+ {n:'Pausenraum renovieren: Farbe, Sofa, gutes Licht',c:2500,s:0,i:'lamp',f:'Gemütlicher – auch ohne Fenster.'},
+ {n:'Eine Kaffeemaschine aufstellen',c:300,s:0,i:'coffee',f:'Nett, aber der Keller bleibt dunkel.'},
+ {n:'Pausen kürzen, dann braucht man keinen Pausenraum',c:0,x:-3,i:'timer-off',f:'Pausen sind gesetzlich vorgeschrieben – und wichtig für die Gesundheit!'}]},
+{id:'s7',d:'soz',r:'personal',i:'heart-pulse',t:'Rücken\u00ADschmerzen im House\u00ADkeeping',x:'Schwere Zimmerwagen, viele Krankheitstage.',o:[
+ {n:'Leichte, ergonomische Zimmerwagen',c:3000,s:1500,i:'shopping-cart',b:'oko',f:'Weniger Rückenschmerzen, weniger Krankheitstage – das spart auch Geld.'},
+ {n:'Rückenschule fürs Team',c:1500,s:500,i:'dumbbell',f:'Richtig heben und tragen schützt die Gesundheit.'},
+ {n:'Betten zu zweit machen',c:0,s:500,i:'users',f:'Teamarbeit bei schweren Aufgaben entlastet den Rücken.'},
+ {n:'Poster „Richtig heben“ aufhängen',c:50,s:0,i:'file-text',f:'Erinnert daran – die schweren Wagen bleiben.'},
+ {n:'Mehr Zimmer pro Schicht, dafür früher Feierabend',c:0,x:-2,i:'gauge',f:'Mehr Druck heißt mehr Rückenschmerzen.'}]},
+
+{id:'s8',d:'soz',r:'personal',i:'languages',t:'Sprachbarrieren im Team',x:'Im Team werden acht Sprachen gesprochen. Viele Anweisungen werden nicht verstanden.',o:[
+ {n:'Deutschkurs in der Arbeitszeit und Sprachpaten',c:2500,s:1000,i:'languages',b:'oko',f:'Wer sich verständigen kann, arbeitet sicherer und fühlt sich zugehörig.'},
+ {n:'Arbeitsanweisungen mit Bildern und in mehreren Sprachen',c:800,s:500,i:'list-checks',f:'Alle verstehen die wichtigsten Abläufe sofort.'},
+ {n:'Übersetzungs-App auf den Diensthandys',c:300,s:0,i:'smartphone',f:'Hilft im Alltag – ersetzt aber kein gemeinsames Lernen.'},
+ {n:'Wörterliste am Schwarzen Brett',c:0,s:0,i:'file-text',f:'Ein Anfang, aber kaum jemand liest sie.'},
+ {n:'Nur noch Deutsch erlaubt – sonst Abmahnung',c:0,x:-3,i:'ban',f:'Druck statt Unterstützung: Das Team fühlt sich ausgeschlossen.'}]},
+{id:'e5',d:'oek',r:'hof',i:'recycle',t:'Kein Mülltrennen',x:'Alles landet in einer einzigen Tonne.',o:[
+ {n:'Mülltrennsystem und Schulung fürs Team',c:1500,s:1500,i:'recycle',b:'oko',f:'Recycling statt Restmüll – und die Entsorgung wird günstiger.'},
+ {n:'Bioabfall in die Biogasanlage',c:500,s:800,i:'sprout',f:'Aus Küchenresten wird Energie.'},
+ {n:'Farbige Tonnen in Küche und Etagen',c:800,s:500,i:'trash-2',f:'Gute Idee – aber ohne Schulung landet vieles falsch.'},
+ {n:'Info-Plakat zur Mülltrennung',c:50,s:0,i:'file-text',f:'Wer liest schon Plakate im Stress?'},
+ {n:'Größere Restmülltonne bestellen',c:1200,x:-2,i:'trash',f:'Das Problem wird nur größer – getrennt wird immer noch nicht.'}]},
+{id:'e10',d:'oek',r:'hof',i:'bus',t:'Alter Diesel-Shuttle\u00ADbus',x:'Fährt Gäste einzeln zum Bahnhof und zur Messe.',o:[
+ {n:'E-Bikes und ÖPNV-Ticket für Gäste',c:4000,s:1000,i:'bike',b:'oko',f:'Gäste sind klimafreundlich mobil und begeistert – der Bus fährt kaum noch.'},
+ {n:'E-Shuttle statt Dieselbus',c:20000,s:2500,i:'car-front',f:'Leise, sauber, günstiger im Betrieb – aber teuer in der Anschaffung.'},
+ {n:'Sammelfahrten zu festen Zeiten',c:0,s:1500,i:'clock',f:'Mehr Gäste pro Fahrt, weniger Fahrten.'},
+ {n:'Spritspar-Training für den Fahrer',c:300,s:300,i:'gauge',f:'Ein bisschen weniger Diesel – mehr nicht.'},
+ {n:'Größeren Bus mit mehr PS kaufen',c:30000,x:-2,i:'truck',f:'Mehr Sprit, mehr Kosten, mehr Abgase.'}]},
+{id:'e12',d:'oek',r:'hof',i:'tree-deciduous',t:'Grauer Hof ohne Grün',x:'Der ganze Hof ist zubetoniert, im Sommer wird es brütend heiß.',o:[
+ {n:'Hof entsiegeln: Kräutergarten und Bäume',c:5000,s:1000,i:'sprout',b:'soz',f:'Kühler im Sommer, Kräuter für die Küche und ein Ort zum Durchatmen fürs Team.'},
+ {n:'Blühwiese und Insektenhotel',c:800,s:0,i:'flower-2',f:'Bienen und Schmetterlinge sind zurück – Gäste lieben es.'},
+ {n:'Dachbegrünung auf dem Anbau',c:6000,s:1000,i:'trees',f:'Kühlt, speichert Regen und dämmt – braucht aber etwas Geld.'},
+ {n:'Ein paar Blumenkübel aufstellen',c:300,s:0,i:'flower',f:'Hübscher – der Beton bleibt.'},
+ {n:'Kunstrasen verlegen',c:3000,x:-2,i:'ban',f:'Sieht grün aus, ist aber Plastik: heizt sich auf und hilft keinem Tier.'}]}
+];
+/* Ereigniskarten */
+const EVENTS=[
+ {id:'energie',after:3,t:'Die Energiepreise steigen!',i:'zap',x:'Der Energieversorger erhöht die Preise. Wer schon gegen Energieverschwendung vorgesorgt hat, ist im Vorteil.',auto:true},
+ {id:'kritiker',after:7,t:'Ein Hotelkritiker kommt!',i:'notebook-pen',x:'Ein bekannter Hotelkritiker hat sich für morgen angekündigt. Was tut ihr?',o:[
+   {n:'Ehrlich zeigen, was ihr schon verbessert habt',k:'good'},
+   {n:'Schnell ein Plakat „Grünstes Hotel Nürnbergs“ aufhängen',p:-2,f:'Greenwashing! Der Kritiker merkt sofort, dass nichts dahintersteckt.'},
+   {n:'Dem Kritiker heimlich die Suite schenken',p:-1,c:1000,f:'Bestechung fliegt auf – und kostet auch noch Geld.'}]},
+ {id:'foerder',after:11,t:'Förderprogramm der Stadt!',i:'landmark',x:'Die Stadt Nürnberg fördert Hotels, die schon etwas für den Klimaschutz tun.',auto:true},
+ {id:'koch',after:15,t:'Euer Koch will kündigen!',i:'chef-hat',x:'Der Küchenchef ist unzufrieden und denkt ans Gehen. Wie reagiert ihr?',o:[
+   {n:'Gespräch führen und gemeinsam eine Lösung finden',p:2,f:'Zuhören wirkt: Er bleibt und bringt sogar neue Ideen mit.'},
+   {n:'Egal – wir finden schon jemand Neuen',p:-2,c:2000,f:'Personalsuche kostet Zeit und Geld, und das Team ist verunsichert.'},
+   {n:'Sofort mehr Geld bieten, ohne zu reden',p:1,c:2000,f:'Hilft kurz – aber das eigentliche Problem bleibt ungelöst.'}]}
+];
+
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.sparkles}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('de-DE')+' €';
+const KEY='sph-brettspiel-v6',BUDGET=25000;
+const DIM={oek:'ökologisch',oko:'ökonomisch',soz:'sozial'};
+const RATE=[3,2,2,1];
+const RLBL=['Volltreffer','Gute Wahl','Gute Wahl','Kleiner Effekt'];
+const RANKS=[[0,'Sanierungsfall'],[10,'Erste Schritte'],[20,'Auf gutem Weg'],[30,'Nachhaltiges Hotel'],[42,'Vorzeige-Hotel']];
+const TMAX=50;
+const CM=Object.fromEntries(CH.map(c=>[c.id,c]));
+const hm=/^#?min(\d{1,2})$/.exec(location.hash),MIN=hm?Math.max(3,Math.min(60,+hm[1])):5;
+$('#minLbl').textContent=MIN+' Minuten';document.querySelector('.intro .mins').textContent=MIN+' Minuten';
+
+/* ---------- Zustand ---------- */
+let S=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fresh(g){return{g,start:Date.now(),dur:MIN*60000,budget:BUDGET,saved:0,picks:{},ord:Object.fromEntries(CH.map(c=>[c.id,shuffle([0,1,2,3,4])])),ev:{},ended:false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+const picks=()=>Object.values(S.picks);
+const total=()=>picks().reduce((a,p)=>a+p.pts,0)+Object.values(S.ev).reduce((a,e)=>a+(e.pts||0),0);
+const stars=t=>{let s=1;RANKS.forEach((r,i)=>{if(t>=r[0])s=i+1});return s};
+const dims=()=>{const d={oek:0,oko:0,soz:0};for(const p of picks())for(const k in p.dims)d[k]+=p.dims[k];for(const e of Object.values(S.ev))for(const k in (e.dims||{}))d[k]+=e.dims[k];return d};
+const goodDone=ids=>ids.filter(id=>S.picks[id]&&S.picks[id].r<4).length;
+
+/* ---------- Start ---------- */
+$('#art').innerHTML=$('#artTpl').innerHTML;
+{const pcs=[['#2f8a4e',120,170,'leaf'],['#1d64b0',660,150,'coins'],['#c2410c',600,215,'users'],['#2f8a4e',205,215,'droplets']];
+ document.querySelector('#art #a-pieces').innerHTML=pcs.map(([c,x,y,n])=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="34" rx="30" ry="8" fill="#0004"/><circle r="30" fill="${c}" transform="translate(0 6)" opacity=".7"/><circle r="30" fill="#fff" stroke="${c}" stroke-width="6"/><g transform="translate(-15 -15) scale(1.25)" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</g></g>`).join('')}
+$('#rules').innerHTML=[['map','Raum wählen','Tippt im Hotel auf einen Spielstein.'],['layers','1 aus 5','26 Herausforderungen, je 5 Maßnahmen. Pro Stein nur eine Entscheidung – schafft ihr alle?'],['coins','Geld ist knapp','Nur 25.000 € Budget. Was Geld spart, bringt Extrabudget – taktiert!'],['zap','Ereigniskarten','Nach einigen Entscheidungen passiert Unerwartetes.']]
+ .map(r=>`<div>${ic(r[0])}<b>${r[1]}</b><span>${r[2]}</span></div>`).join('');
+for(const c of document.querySelectorAll('#hud .cell'))c.insertAdjacentHTML('afterbegin',ic(c.dataset.i));
+
+/* ---------- Sterne-Leiste ---------- */
+$('#track').insertAdjacentHTML('beforeend',RANKS.map((r,i)=>`<div class="stn" style="left:${Math.max(4,r[0]/TMAX*100)}%" data-i="${i}">★</div>`).join(''));
+let lastT=null,lastB=null;
+function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+function renderHud(){const t=total(),st=stars(t);
+  $('#hPts').textContent=t;$('#hBud').textContent=eur(S.budget);
+  if(lastT!==null&&t!==lastT)bump($('#hPts'));if(lastB!==null&&S.budget!==lastB)bump($('#hBud'));lastT=t;lastB=S.budget;
+  const pc=Math.max(0,Math.min(100,t/TMAX*100));$('#fillr').style.width=pc+'%';$('#pawn').style.left=Math.max(2,pc)+'%';
+  document.querySelectorAll('.stn').forEach((s,i)=>s.classList.toggle('on',i<st));
+  $('#rankName').textContent=RANKS[st-1][1];const nx=RANKS[st];$('#rankNext').textContent=nx?`noch ${nx[0]-t} Punkte bis Stern ${st+1}`:'Höchste Stufe erreicht!';}
+
+/* ---------- Brett ---------- */
+function renderBoard(){
+  $('#plan').innerHTML=Object.entries(ROOMS).map(([rk,r])=>{const cs=CH.filter(c=>c.r===rk),dn=cs.filter(c=>S.picks[c.id]).length;
+    return `<div class="room r-${rk} ${r.f}"><div class="deco"></div><div class="rhead"><span class="plq">${ic(r.i)}${r.n}</span><span class="cnt">${dn}/${cs.length}</span></div><div class="toks">${cs.map(c=>{const p=S.picks[c.id];
+      const cls=p?(' done '+(p.r===4?'gx':'g'+RATE[p.r])):'';
+      return `<button class="tok c-${c.d}${cls}" data-c="${c.id}" ${p||S.ended?'disabled':''} aria-label="${esc(c.t)}"><span class="disc">${p?(p.pts>0?'+':'')+p.pts:ic(c.i)}</span><span class="lab">${c.t}</span></button>`}).join('')}</div></div>`}).join('');
+  const n=Object.keys(S.picks).length;$('#doneLbl').textContent=`${n} von ${CH.length} entschieden`;
+  $('#plog').innerHTML=logHtml();}
+function logHtml(){const rows=[];
+  for(const c of CH){const p=S.picks[c.id];if(p)rows.push([p.at,`<div><span>${c.o[p.r].n}<br><small style="color:var(--mut)">${c.t}</small></span><b class="${p.pts>0?'pos':'neg'}">${p.pts>0?'+':''}${p.pts}</b></div>`])}
+  for(const e of EVENTS){const r=S.ev[e.id];if(r&&r.done)rows.push([r.at,`<div><span>Ereignis: ${e.t}<br><small style="color:var(--mut)">${esc(r.txt)}</small></span><b class="${(r.pts||0)>=0?'pos':'neg'}">${(r.pts||0)>0?'+':''}${r.pts||0}</b></div>`])}
+  return rows.length?rows.sort((a,b)=>b[0]-a[0]).map(r=>r[1]).join(''):'<p style="color:var(--mut);margin:0">Noch nichts entschieden.</p>';}
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('.tok');if(b&&!b.disabled)openCard(b.dataset.c)});
+
+/* ---------- Entscheidungskarte ---------- */
+let cur=null,sel=null;
+function openCard(id){const c=CM[id];cur=id;sel=null;
+  $('#cCard').className='card c-'+c.d;
+  $('#cTop').innerHTML=`${ic(ROOMS[c.r].i)}<span>${ROOMS[c.r].n}</span><span class="pill">${DIM[c.d]}</span>`;
+  $('#cIc').innerHTML=ic(c.i);$('#cTitle').textContent=c.t;$('#cText').textContent=c.x;
+  renderOpts();$('#cBack').textContent='Später';$('#cBack').classList.remove('hide');$('#cGo').classList.remove('hide');
+  $('#cShade').classList.remove('hide');document.body.style.overflow='hidden';$('#cBody').scrollTop=0;}
+function optHtml(c,k,reveal){const o=c.o[k],poor=!reveal&&o.c>S.budget,mine=reveal&&S.picks[c.id].r===k;
+  const rc=reveal?(k===4?'rx':'r'+RATE[k]):'',rl=reveal?(k===4?'Falle '+o.x:RLBL[k]+' +'+(RATE[k]+(o.b?1:0))):'';
+  return `<button class="opt ${rc}${mine?' mine':''}${poor?' poor':''}" data-k="${k}" aria-pressed="${sel===k}" ${reveal||poor?'disabled':''}>${reveal?`<span class="rate">${rl}</span>`:''}<span class="ab">${ic(o.i)}</span><span><b>${o.n}</b>${poor?'<span class="poorl">Budget reicht nicht</span>':''}</span><span class="cost${o.c?'':' free'}">${o.c?eur(o.c):'kostenlos'}</span></button>`}
+function renderOpts(){const c=CM[cur];
+  $('#cBody').innerHTML=`<p class="q">Welche Maßnahme setzt ihr um?</p>`+S.ord[cur].map(k=>optHtml(c,k,false)).join('');
+  const o=sel!==null?c.o[sel]:null;$('#cGo').disabled=!o;$('#cGo').textContent=o?(o.c?`Umsetzen · ${eur(o.c)}`:'Umsetzen · kostenlos'):'Maßnahme wählen';}
+$('#cBody').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;sel=+b.dataset.k;renderOpts()});
+function closeCard(){$('#cShade').classList.add('hide');document.body.style.overflow='';cur=null;if(S&&!S.ended){renderBoard();renderHud();checkEvents()}}
+$('#cBack').addEventListener('click',closeCard);
+$('#cShade').addEventListener('click',e=>{if(e.target.id==='cShade'&&$('#cBack').textContent==='Später')closeCard()});
+$('#cGo').addEventListener('click',()=>{
+  if($('#cGo').dataset.mode==='next'){$('#cGo').dataset.mode='';closeCard();return}
+  if(sel===null||!cur||S.ended)return;const c=CM[cur],o=c.o[sel],before=stars(total());let pts,dm={},sv=0;
+  if(sel===4){pts=o.x;S.budget-=o.c}
+  else{pts=RATE[sel];dm[c.d]=RATE[sel];if(o.b){pts+=1;dm[o.b]=(dm[o.b]||0)+1}sv=o.s||0;S.budget+=sv-o.c;S.saved+=sv}
+  S.picks[cur]={r:sel,pts,dims:dm,s:sv,at:Date.now()};save();
+  const after=stars(total());
+  let h=`<div class="res"><div class="pts ${pts>0?'pos':'neg'}">${pts>0?'+':''}${pts}</div><h3>${sel===4?'Falle!':RLBL[sel]+(sel===0?'!':'.')}</h3><p>${o.f}</p><div class="chips">`;
+  if(sv)h+=`<span class="chip-money">${ic('coins')} +${eur(sv)} Extrabudget</span>`;
+  if(sel===4&&o.c)h+=`<span class="chip-loss">−${eur(o.c)} verloren</span>`;
+  if(o.b&&sel!==4)h+=`<span class="chip-bonus" style="background:var(--${o.b})">+1 Bonus ${DIM[o.b]}</span>`;
+  h+='</div>';
+  if(after>before)h+=`<h3 style="color:var(--brassd);margin-top:6px">${'★'.repeat(after)} Neuer Stern: ${RANKS[after-1][1]}!</h3>`;
+  h+=`</div><p class="q">So wären die fünf Maßnahmen gewesen:</p>`+[0,1,2,3,4].map(k=>optHtml(c,k,true)).join('');
+  $('#cBody').innerHTML=h;$('#cBody').scrollTop=0;
+  $('#cBack').classList.add('hide');$('#cGo').disabled=false;$('#cGo').textContent='Weiter';$('#cGo').dataset.mode='next';
+  if(sel===0||after>before)confetti(after>before?110:60);
+  renderHud();
+  if(Object.keys(S.picks).length===CH.length)setTimeout(()=>{if(!S.ended)$('#qText').textContent='Ihr habt alle Herausforderungen entschieden. Stark!'},0);});
+
+/* ---------- Ereigniskarten ---------- */
+let evOpen=null;
+function checkEvents(){if(!S||S.ended||evOpen||cur)return;const n=Object.keys(S.picks).length;
+  const e=EVENTS.find(x=>!S.ev[x.id]&&n>=x.after);if(e)setTimeout(()=>{if(!evOpen&&!cur&&!S.ended&&!S.ev[e.id])showEvent(e)},350)}
+function showEvent(e){evOpen=e.id;$('#eKick').textContent=`EREIGNISKARTE · nach ${e.after} Entscheidungen`;$('#eIc').innerHTML=ic(e.i);$('#eTitle').textContent=e.t;let h=`<p>${e.x}</p>`;
+  if(e.auto){const r=autoEvent(e);S.ev[e.id]=r;save();h+=evResult(r)}
+  else h+=shuffle(e.o.map((o,i)=>i)).map(i=>`<button class="evopt" data-i="${i}">${e.o[i].n}</button>`).join('');
+  $('#eBody').innerHTML=h;$('#eShade').classList.remove('hide');document.body.style.overflow='hidden';
+  const card=$('#eCard');card.style.animation='none';void card.offsetWidth;card.style.animation='';}
+function autoEvent(e){
+  if(e.id==='energie'){const n=goodDone(['e1','e2','e3','w1']),loss=(4-n)*1000;S.budget-=loss;
+    return{done:true,at:Date.now(),pts:n,dims:n?{oko:n}:{},c:loss,txt:n?`${n} Energie-Maßnahme${n>1?'n':''} schon umgesetzt: +${n} ${n>1?'Punkte':'Punkt'}.${loss?` Trotzdem ${eur(loss)} Mehrkosten.`:' Keine Mehrkosten!'}`:`Noch keine Energie-Maßnahme umgesetzt: ${eur(loss)} Mehrkosten.`}}
+  if(e.id==='foerder'){const n=CH.filter(c=>c.d==='oek'&&S.picks[c.id]&&S.picks[c.id].r<4).length,g=Math.min(6,n)*1000;S.budget+=g;S.saved+=g;
+    return{done:true,at:Date.now(),pts:0,g,txt:g?`Ihr habt ${n} ökologische Maßnahme${n>1?'n':''} umgesetzt: ${eur(g)} Zuschuss!`:'Noch keine ökologische Maßnahme – leider kein Zuschuss.'}}}
+function evResult(r){const p=r.pts||0;
+  return `<div class="evres"><div class="pts ${p>0?'pos':p<0?'neg':''}" style="${p===0&&r.g?'color:var(--brassd)':''}">${p>0?'+'+p+' P':p<0?p+' P':r.g?'+'+eur(r.g):'±0'}</div><p>${esc(r.txt)}</p>${r.c?`<div class="chips"><span class="chip-loss">−${eur(r.c)} Budget</span></div>`:''}${r.g&&p?`<div class="chips"><span class="chip-money">+${eur(r.g)}</span></div>`:''}<button class="btn" id="evOk" style="width:100%">Weiter</button></div>`}
+$('#eBody').addEventListener('click',e=>{
+  if(e.target.closest('#evOk')){$('#eShade').classList.add('hide');document.body.style.overflow='';evOpen=null;renderBoard();renderHud();setTimeout(checkEvents,400);return}
+  const b=e.target.closest('.evopt');if(!b)return;const ev=EVENTS.find(x=>x.id===evOpen),o=ev.o[+b.dataset.i];let r;
+  if(o.k==='good'){const n=Object.values(S.picks).filter(p=>p.r<4).length,p=Math.max(1,Math.min(4,Math.floor(n/3)));
+    r={done:true,at:Date.now(),pts:p,dims:{oko:p},txt:`Ehrlichkeit überzeugt: ${n} echte Verbesserungen beeindrucken den Kritiker.`}}
+  else{r={done:true,at:Date.now(),pts:o.p,c:o.c||0,dims:o.p>0?{soz:o.p}:{},txt:o.f};S.budget-=o.c||0}
+  S.ev[evOpen]=r;save();$('#eBody').innerHTML=`<p style="margin:0;font-weight:700">${o.n}</p>`+evResult(r);if(r.pts>0)confetti(50);renderHud();});
+
+/* ---------- Timer ---------- */
+let tick=null;
+function runTimer(){clearInterval(tick);const f=()=>{const left=S.start+S.dur-Date.now();if(left<=0){finish();return}
+  const s=Math.ceil(left/1000),el=$('#hTime');el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');el.classList.toggle('urgent',s<=60);checkEvents()};f();tick=setInterval(f,1000)}
+
+/* ---------- Ende ---------- */
+function finish(){clearInterval(tick);S.ended=true;save();for(const s of['#cShade','#eShade','#qShade'])$(s).classList.add('hide');document.body.style.overflow='';cur=null;evOpen=null;renderEnd();show('end');scrollTo(0,0);confetti(90)}
+function renderEnd(){const t=total(),st=stars(t),ps=picks();
+  $('#xGrp').textContent=S.g;$('#xScore').textContent=t;$('#xStars').innerHTML='★'.repeat(st)+'<s>'+'★'.repeat(5-st)+'</s>';$('#xRank').textContent=RANKS[st-1][1];
+  $('#xDone').textContent=ps.length+'/'+CH.length;$('#xTop').textContent=ps.filter(p=>p.r===0).length;$('#xTraps').textContent=ps.filter(p=>p.r===4).length;$('#xSave').textContent=eur(S.saved);
+  const d=dims(),mx=Math.max(1,...Object.values(d)),minus=ps.filter(p=>p.r===4).reduce((a,p)=>a+p.pts,0)+Object.values(S.ev).reduce((a,e)=>a+Math.min(0,e.pts||0),0);
+  $('#xBars').innerHTML=Object.keys(d).map(k=>`<div class="row c-${k}"><span>${DIM[k]}</span><div class="tr"><div class="fl" style="width:${d[k]/mx*100}%"></div></div><span class="n">${d[k]}</span></div>`).join('')+
+   `<div class="row" style="--dc:var(--bad)"><span>Abzüge</span><span style="color:var(--mut);font-size:13px;white-space:normal">Fallen und Ereignisse</span><span class="n neg">${minus}</span></div>`;
+  const mi=c=>`<div class="c-${c.d}"><span class="ab">${ic(c.o[0].i)}</span><span><b>${c.o[0].n}</b><small>${c.t}${S.picks[c.id]?' · eure Wahl: '+c.o[S.picks[c.id].r].n:' · nicht entschieden'}</small></span></div>`;
+  const miss=CH.filter(c=>!S.picks[c.id]||S.picks[c.id].r!==0).sort((a,b)=>(S.picks[b.id]?1:0)-(S.picks[a.id]?1:0));
+  $('#xMissSum').textContent=`Verpasste Volltreffer (${miss.length})`;
+  $('#xMiss').innerHTML=miss.length?miss.map(mi).join(''):'<p>Kein einziger verpasst – perfekt!</p>';
+  const ent=Object.entries(S.picks),best=ent.filter(([,p])=>p.r<4).sort((a,b)=>b[1].pts-a[1].pts)[0],trap=ent.filter(([,p])=>p.r===4).sort((a,b)=>a[1].pts-b[1].pts)[0];
+  let hl='';
+  if(best){const c=CM[best[0]],o=c.o[best[1].r];hl+=`<div class="best"><span class="ab">${ic('trophy')}</span><span><small>Euer bester Zug · +${best[1].pts}</small><b>${o.n}</b></span></div>`}
+  hl+=trap?(()=>{const c=CM[trap[0]],o=c.o[4];return `<div class="trap"><span class="ab">${ic('triangle-alert')}</span><span><small>Hier seid ihr reingefallen · ${trap[1].pts}</small><b>${o.n}</b></span></div>`})():`<div class="ok"><span class="ab">${ic('check')}</span><span><small>Fallen</small><b>Keine einzige Falle erwischt – stark!</b></span></div>`;
+  const open=CH.length-ent.length;hl+=`<div class="ok"><span class="ab">${ic('map')}</span><span><small>Noch offen</small><b>${open?open+' Herausforderungen nicht entschieden':'Alle 26 entschieden!'}</b></span></div>`;
+  $('#xHl').innerHTML=hl;
+  $('#xLog').innerHTML=logHtml();}
+function show(v){$('#start').classList.toggle('hide',v!=='start');$('#game').classList.toggle('hide',v!=='game');$('#hud').classList.toggle('hide',v!=='game');$('#end').classList.toggle('hide',v!=='end')}
+
+function confetti(n){const c=$('#confetti'),cols=['#f0b429','#2f8a4e','#1d64b0','#c2410c','#fff'];let h='';
+  for(let i=0;i<n;i++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s;animation-duration:${(1.2+Math.random()).toFixed(2)}s"></i>`;
+  c.innerHTML=h;clearTimeout(confetti.t);confetti.t=setTimeout(()=>c.innerHTML='',2800)}
+
+$('#finishBtn').addEventListener('click',()=>{const n=CH.length-Object.keys(S.picks).length;$('#qText').textContent=n?`Noch ${n} Herausforderungen sind offen. Danach könnt ihr nichts mehr entscheiden.`:'Ihr habt alles entschieden. Bereit für die Auswertung?';$('#qShade').classList.remove('hide')});
+$('#qNo').addEventListener('click',()=>$('#qShade').classList.add('hide'));
+$('#qYes').addEventListener('click',finish);
+$('#resetBtn').addEventListener('click',()=>{$('#codeBox').classList.remove('hide');$('#resetBtn').classList.add('hide');$('#codeBox').scrollIntoView({block:'center',behavior:'smooth'})});
+$('#resetNo').addEventListener('click',()=>{$('#codeBox').classList.add('hide');$('#resetBtn').classList.remove('hide')});
+$('#resetYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(x){}S=null;lastT=lastB=null;$('#codeBox').classList.add('hide');$('#resetBtn').classList.remove('hide');$('#grp').value='';show('start');scrollTo(0,0)});
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();const g=$('#grp').value.trim();if(!g)return;S=fresh(g);save();lastT=lastB=null;renderBoard();renderHud();show('game');runTimer();scrollTo(0,0)});
+
+S=load();
+if(S&&S.ended){renderEnd();show('end')}
+else if(S){if(Date.now()>=S.start+S.dur)finish();else{renderBoard();renderHud();show('game');runTimer()}}
+else show('start');
+}
+</script>
+</body>
+</html>
